@@ -8,6 +8,8 @@ import {
   RotateCcw,
   Check,
   Copy,
+  Minus,
+  Sparkles,
 } from 'lucide-react';
 
 interface ChatMessage {
@@ -25,12 +27,29 @@ const INITIAL_MESSAGE: ChatMessage = {
 
 export function VirtualAssistant() {
   const [isOpen, setIsOpen] = useState(false);
+  const [isMinimized, setIsMinimized] = useState(false);
+  const [hasModalOpen, setHasModalOpen] = useState(false);
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_MESSAGE]);
   const [isLoading, setIsLoading] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const chatBottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  // Monitorar se há algum popup / modal aberto na tela para ocultar o assistente e não atrapalhar
+  useEffect(() => {
+    const checkModal = () => {
+      // Procura por modais ou popups de onboarding / alert / dialog abertos no DOM
+      const dialog = document.querySelector('[role="dialog"], [aria-modal="true"]');
+      setHasModalOpen(Boolean(dialog));
+    };
+
+    checkModal();
+    const observer = new MutationObserver(checkModal);
+    observer.observe(document.body, { childList: true, subtree: true, attributes: true });
+
+    return () => observer.disconnect();
+  }, []);
 
   // Rolagem suave para a última mensagem
   useEffect(() => {
@@ -123,7 +142,6 @@ export function VirtualAssistant() {
     setTimeout(() => setCopiedId(null), 2000);
   };
 
-  // Renderizador limpo de texto com negritos e marcadores
   const renderFormattedText = (content: string) => {
     const lines = content.split('\n');
 
@@ -165,38 +183,80 @@ export function VirtualAssistant() {
     );
   };
 
+  // Se houver modal aberto na tela (como o de Onboarding ou Termos), o assistente desaparece para não atrapalhar botões de ação
+  if (hasModalOpen && !isOpen) {
+    return null;
+  }
+
   return (
     <>
-      {/* Botão Flutuante com Robozinho 3D Realista Flutuando / Mexendo */}
-      {!isOpen && (
-        <div className="fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-[999]">
+      {/* MODO MINIMIZADO / RECOLHIDO NA LATERAL: Não ocupa espaço e não atrapalha */}
+      {!isOpen && isMinimized && (
+        <div className="fixed bottom-24 lg:bottom-8 right-2 z-40 animate-in fade-in duration-200">
           <button
             type="button"
-            onClick={() => setIsOpen(true)}
-            aria-label="Abrir Assistente da Vitrine"
-            className="group relative flex items-center gap-3 px-4 sm:px-5 py-2.5 rounded-full bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-white font-black shadow-[0_10px_35px_rgba(245,158,11,0.55)] hover:shadow-[0_14px_45px_rgba(245,158,11,0.75)] hover:scale-105 active:scale-95 transition-all duration-300 border border-amber-300/40"
+            onClick={() => setIsMinimized(false)}
+            aria-label="Expandir Assistente"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#101622]/95 border-2 border-amber-500/40 text-amber-300 text-xs font-black shadow-xl hover:scale-105 transition"
           >
-            {/* Imagem do Robozinho 3D Flutuando com Animação Fluida */}
-            <div className="relative w-10 h-10 rounded-full overflow-hidden bg-black/40 border border-amber-300/60 shadow-lg shrink-0">
+            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+            <span>Assistente</span>
+          </button>
+        </div>
+      )}
+
+      {/* BOTÃO FLUTUANTE COM ROBOZINHO 3D SOLTO NA FRENTE (NÃO ENJAULADO EM CÍRCULO) */}
+      {!isOpen && !isMinimized && (
+        <div className="fixed bottom-20 lg:bottom-6 right-3 sm:right-6 z-40 transition-all duration-300">
+          <div className="relative flex items-center">
+            
+            {/* O ROBOZINHO 3D FICA SOLTO NA FRENTE, SOBREPOSTO E FLUTUANDO VIVO */}
+            <div
+              onClick={() => setIsOpen(true)}
+              className="relative -mr-3 z-20 cursor-pointer animate-float-bot drop-shadow-[0_10px_18px_rgba(0,0,0,0.85)] filter hover:scale-110 transition-transform"
+              title="Abrir Assistente da Vitrine"
+            >
               <Image
                 src="/images/assistant-bot.jpg"
-                alt="Robozinho Assistente 3D"
-                width={40}
-                height={40}
-                className="w-full h-full object-cover animate-float-bot"
+                alt="Robozinho 3D Assistente"
+                width={54}
+                height={54}
+                className="w-13 h-13 sm:w-14 sm:h-14 object-contain rounded-2xl border-2 border-amber-400/80 shadow-[0_0_20px_rgba(245,158,11,0.6)]"
               />
               <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-emerald-400 rounded-full border-2 border-[#090d16] animate-ping opacity-75" />
               <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-emerald-400 rounded-full border-2 border-[#090d16]" />
             </div>
 
-            <span className="text-sm font-black tracking-wide text-white">
-              Assistente
-            </span>
-          </button>
+            {/* Pílula de Ação com Botão de Minimizar */}
+            <div className="flex items-center bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 pl-5 pr-2 py-2 sm:py-2.5 rounded-full shadow-[0_10px_35px_rgba(245,158,11,0.55)] border border-amber-300/40 text-white">
+              <button
+                type="button"
+                onClick={() => setIsOpen(true)}
+                className="text-sm font-black tracking-wide text-white pr-2.5 hover:brightness-110"
+              >
+                Assistente
+              </button>
+
+              {/* Botão de Minimizar: O usuário pode recolher se estiver atrapalhando a tela */}
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsMinimized(true);
+                }}
+                title="Minimizar Assistente"
+                className="w-6 h-6 rounded-full bg-black/25 hover:bg-black/40 text-amber-100 flex items-center justify-center transition"
+                aria-label="Minimizar Assistente"
+              >
+                <Minus className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+          </div>
         </div>
       )}
 
-      {/* Janela do Chat Limpa, Sem Poluição Visual */}
+      {/* JANELA DO CHAT LIMPA E ESPAÇOSA */}
       {isOpen && (
         <div className="fixed inset-x-2 bottom-20 lg:inset-x-auto lg:bottom-6 lg:right-6 lg:w-[420px] max-h-[82vh] h-[580px] z-[999] flex flex-col bg-[#0b0f19] rounded-3xl border-2 border-amber-500/30 shadow-[0_20px_70px_rgba(0,0,0,0.95)] overflow-hidden animate-in fade-in zoom-in-95 duration-200">
           
