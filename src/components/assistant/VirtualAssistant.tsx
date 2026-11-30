@@ -205,39 +205,40 @@ export function VirtualAssistant() {
         </div>
       )}
 
-      {/* BOTÃO FLUTUANTE COM ROBOZINHO 3D SOLTO NA FRENTE (NÃO ENJAULADO EM CÍRCULO) */}
+      {/* CARD FLUTUANTE COMPACTO: Robozinho em cima e "Assistente" + minimizar embaixo */}
       {!isOpen && !isMinimized && (
         <div className="fixed bottom-20 lg:bottom-6 right-3 sm:right-6 z-40 transition-all duration-300">
-          <div className="relative flex items-center">
-            
-            {/* O ROBOZINHO 3D FICA SOLTO NA FRENTE, SOBREPOSTO E FLUTUANDO VIVO */}
-            <div
+          <div className="flex flex-col items-center bg-[#101622]/95 backdrop-blur-xl p-2 rounded-2xl border border-amber-500/40 shadow-[0_12px_36px_rgba(0,0,0,0.75)]">
+            {/* Imagem do Robozinho 3D */}
+            <button
+              type="button"
               onClick={() => setIsOpen(true)}
-              className="relative -mr-3 z-20 cursor-pointer animate-float-bot drop-shadow-[0_10px_18px_rgba(0,0,0,0.85)] filter hover:scale-110 transition-transform"
               title="Abrir Assistente da Vitrine"
+              className="relative group focus:outline-none mb-2"
             >
-              <Image
-                src="/images/assistant-bot.jpg"
-                alt="Robozinho 3D Assistente"
-                width={54}
-                height={54}
-                className="w-13 h-13 sm:w-14 sm:h-14 object-contain rounded-2xl border-2 border-amber-400/80 shadow-[0_0_20px_rgba(245,158,11,0.6)]"
-              />
-              <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-emerald-400 rounded-full border-2 border-[#090d16] animate-ping opacity-75" />
-              <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-emerald-400 rounded-full border-2 border-[#090d16]" />
-            </div>
+              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden bg-[#182030] border border-white/10 shadow-inner">
+                <Image
+                  src="/images/assistant-bot.jpg"
+                  alt="Robozinho Assistente 3D"
+                  width={64}
+                  height={64}
+                  className="w-full h-full object-cover animate-float-bot group-hover:scale-105 transition-transform"
+                />
+              </div>
+              <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-emerald-400 rounded-full border-2 border-[#101622] animate-ping opacity-75" />
+              <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-emerald-400 rounded-full border-2 border-[#101622]" />
+            </button>
 
-            {/* Pílula de Ação com Botão de Minimizar */}
-            <div className="flex items-center bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 pl-5 pr-2 py-2 sm:py-2.5 rounded-full shadow-[0_10px_35px_rgba(245,158,11,0.55)] border border-amber-300/40 text-white">
+            {/* Barra inferior integrada: "Assistente" + ícone de minimizar ao lado */}
+            <div className="flex items-center gap-1.5 bg-gradient-to-r from-amber-500 to-orange-600 pl-3 pr-1.5 py-1.5 rounded-xl shadow-md text-white w-full justify-between">
               <button
                 type="button"
                 onClick={() => setIsOpen(true)}
-                className="text-sm font-black tracking-wide text-white pr-2.5 hover:brightness-110"
+                className="text-xs sm:text-sm font-black tracking-wide text-white hover:brightness-110 leading-none"
               >
                 Assistente
               </button>
 
-              {/* Botão de Minimizar: O usuário pode recolher se estiver atrapalhando a tela */}
               <button
                 type="button"
                 onClick={(e) => {
@@ -245,13 +246,12 @@ export function VirtualAssistant() {
                   setIsMinimized(true);
                 }}
                 title="Minimizar Assistente"
-                className="w-6 h-6 rounded-full bg-black/25 hover:bg-black/40 text-amber-100 flex items-center justify-center transition"
+                className="w-5 h-5 rounded-lg bg-black/25 hover:bg-black/40 text-amber-100 flex items-center justify-center transition shrink-0"
                 aria-label="Minimizar Assistente"
               >
-                <Minus className="w-3.5 h-3.5" />
+                <Minus className="w-3 h-3" />
               </button>
             </div>
-
           </div>
         </div>
       )}
