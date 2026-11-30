@@ -36,7 +36,7 @@ export function Hero() {
           {/* Subtítulo com contraste alto e fontes confortáveis no celular */}
           <BlurFade delay={0.2}>
             <p className="text-base sm:text-xl text-slate-200 leading-relaxed font-normal max-w-2xl text-balance">
-              Catálogo direto para conectar você aos melhores <strong className="text-white font-bold">profissionais moveleiros</strong> da região. Veja fotos de projetos reais e fale direto pelo WhatsApp — <span className="text-amber-300 font-bold">sem comissão e sem intermediários</span>.
+              Catálogo direto para conectar você a <strong className="text-white font-bold">profissionais moveleiros</strong> da região. Veja fotos de projetos e fale direto pelo WhatsApp — <span className="text-amber-300 font-bold">sem comissão e sem intermediários</span>.
             </p>
           </BlurFade>
 

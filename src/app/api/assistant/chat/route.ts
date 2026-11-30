@@ -9,9 +9,9 @@ DIRETRIZES FUNDAMENTAIS:
 
 FATOS PRINCIPAIS DO APP:
 - O QUE É: Catálogo regional direto para conectar clientes a montadores, marceneiros e lojas de móveis de Jundiaí e região.
-- NEGOCIAÇÃO: 100% direta no WhatsApp do profissional.
+- NEGOCIAÇÃO: direta no WhatsApp do profissional.
 - ZERO COMISSÃO: A plataforma não cobra nenhuma porcentagem sobre os serviços. O pagamento é direto entre cliente e profissional.
-- CADASTRO: 100% gratuito no lançamento. Feito em 5 passos rápidos no painel (Atuação, Foto/Nome, Onde atende, WhatsApp e Fotos de trabalhos).
+- CADASTRO: gratuito no lançamento. Feito em 5 passos rápidos no painel (Atuação, Foto/Nome, Onde atende, WhatsApp e Fotos de trabalhos).
 - CLIENTES: Podem buscar gratuitamente no site por especialidade e chamar no WhatsApp.
 - FOTOS: Profissionais devem adicionar fotos reais dos seus próprios serviços (móveis montados, armários, etc.) no painel de fotos.
 - CIDADES: Jundiaí, Várzea Paulista, Campo Limpo, Itupeva, Louveira, Vinhedo, Valinhos, Cabreúva e região.
@@ -24,10 +24,10 @@ SEGURANÇA (GUARDRAILS ABSOLUTOS):
 const QUICK_LOCAL_REPLIES: Record<string, string> = {
   ola: 'Olá! Sou o Assistente da Vitrine Moveleira. Como posso te ajudar com o cadastro, busca de profissionais ou uso da plataforma hoje?',
   oi: 'Oi! Estou à disposição para tirar qualquer dúvida sobre como funciona a Vitrine Moveleira. Em que posso te ajudar?',
-  comissao: 'A Vitrine Moveleira tem ZERO comissão! Não cobramos nenhuma porcentagem sobre os serviços. Todo valor combinado é 100% do profissional.',
-  preco: 'O cadastro e a divulgação do seu trabalho são 100% gratuitos durante o período de lançamento. Não há cobranças para publicar seu anúncio.',
-  custo: 'O cadastro e a divulgação do seu trabalho são 100% gratuitos durante o período de lançamento. Não há cobranças para publicar seu anúncio.',
-  gratis: 'Sim, o cadastro na plataforma é 100% gratuito durante o período de lançamento!',
+  comissao: 'A Vitrine Moveleira tem ZERO comissão! Não cobramos nenhuma porcentagem sobre os serviços. O montante combinado é integralmente do profissional.',
+  preco: 'O cadastro e a divulgação do seu trabalho são gratuitos durante o período de lançamento. Não há cobranças para publicar seu anúncio.',
+  custo: 'O cadastro e a divulgação do seu trabalho são gratuitos durante o período de lançamento. Não há cobranças para publicar seu anúncio.',
+  gratis: 'Sim, o cadastro na plataforma é totalmente gratuito durante o período de lançamento!',
   whatsapp: 'Os clientes entram em contato direto com você pelo botão de WhatsApp no seu perfil, sem nenhum intermediário!',
   cadastro: 'O cadastro do profissional é feito em 5 etapas simples: 1) O que você faz; 2) Foto e nome; 3) Onde atende; 4) WhatsApp; 5) Fotos dos trabalhos e publicação!',
 };

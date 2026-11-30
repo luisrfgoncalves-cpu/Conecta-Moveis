@@ -125,8 +125,8 @@ export function UserNavDropdown({ user }: UserNavDropdownProps) {
                     <Search className="w-5 h-5 text-emerald-400" />
                   </div>
                   <div>
-                    <div className="text-sm font-extrabold text-white">Quero Contratar</div>
-                    <div className="text-xs text-slate-300 mt-0.5">Encontrar profissionais e orçar</div>
+                    <div className="text-sm font-extrabold text-white">Buscar Profissionais</div>
+                    <div className="text-xs text-slate-300 mt-0.5">Encontrar profissionais e contatar</div>
                   </div>
                 </Link>
               </div>

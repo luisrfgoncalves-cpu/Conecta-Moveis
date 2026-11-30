@@ -30,7 +30,7 @@ export function SpotlightCard({
     const div = divRef.current;
     const rect = div.getBoundingClientRect();
 
-    setPosition({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+    setPosition({ x: e.clientX - rect.left, y: e.clientY - rect.y });
   };
 
   const handleFocus = () => {

@@ -146,7 +146,7 @@ export function HeaderClient({ currentUser }: HeaderClientProps) {
                   className="w-full py-3.5 px-4 rounded-2xl bg-white/10 border border-white/20 text-white text-base font-bold flex items-center justify-center gap-2 min-h-[48px]"
                 >
                   <Search className="w-5 h-5 text-emerald-400 shrink-0" />
-                  <span>Quero Contratar (Criar Conta)</span>
+                  <span>Buscar Serviços (Criar Conta)</span>
                 </Link>
               </div>
             )}

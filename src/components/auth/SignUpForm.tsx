@@ -126,8 +126,8 @@ export function SignUpForm() {
               }`}
             >
               <Search className="w-5 h-5 text-emerald-400" />
-              <span className="text-sm font-bold">Quero Contratar</span>
-              <span className="text-xs text-slate-300">Buscar profissionais</span>
+              <span className="text-sm font-bold">Buscar Serviços</span>
+              <span className="text-xs text-slate-300">Encontrar profissionais</span>
             </button>
           </div>
           <input type="hidden" {...register('userType')} />

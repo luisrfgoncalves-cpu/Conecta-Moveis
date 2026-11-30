@@ -95,10 +95,10 @@ export function ProfessionalCard({ professional, isOwner }: ProfessionalCardProp
           </div>
         </div>
 
-        {/* Selos de Verificação & Status */}
+        {/* Selos de Confirmação & Status */}
         <div className="flex flex-wrap gap-2 pt-0.5">
           <span
-            title="E-mail verificado pela plataforma"
+            title="E-mail confirmado"
             className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/20"
           >
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
@@ -144,7 +144,7 @@ export function ProfessionalCard({ professional, isOwner }: ProfessionalCardProp
 
       {/* Ação Inferior: Botão tátil e limpo */}
       <div className="mt-5 pt-4 border-t border-white/10 flex items-center justify-between gap-3">
-        <span className="text-xs sm:text-sm text-slate-400 font-medium">Anúncio Verificado</span>
+        <span className="text-xs sm:text-sm text-slate-400 font-medium">Anúncio Publicado</span>
         <Link
           href={`/profissionais/${professional.slug}`}
           className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500 text-amber-300 hover:text-white border border-amber-500/30 text-sm font-black uppercase tracking-wider transition-all duration-150 shadow-sm group-hover:border-amber-400/60 active:scale-95 min-h-[44px]"

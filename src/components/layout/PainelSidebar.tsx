@@ -114,7 +114,7 @@ export function PainelSidebar({
                 <div className="mt-1 flex items-center gap-1.5">
                   <span className="w-2 h-2 rounded-full bg-emerald-400" />
                   <span className="text-[11px] font-bold text-emerald-400">
-                    {hasProfessionalProfile ? 'Perfil Ativo' : 'Conta Pessoal'}
+                    {hasProfessionalProfile ? 'Perfil Publicado' : 'Conta Pessoal'}
                   </span>
                 </div>
               </div>

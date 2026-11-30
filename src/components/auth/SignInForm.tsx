@@ -117,7 +117,7 @@ export function SignInForm() {
             className="flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-white transition text-center min-h-[76px]"
           >
             <Search className="w-5 h-5 text-emerald-400" />
-            <span className="text-xs sm:text-sm font-bold leading-tight">Quero Contratar</span>
+            <span className="text-xs sm:text-sm font-bold leading-tight">Buscar Serviços</span>
           </Link>
         </div>
       </div>
