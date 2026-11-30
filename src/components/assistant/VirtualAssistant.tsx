@@ -1,15 +1,13 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
+import Image from 'next/image';
 import {
-  Sparkles,
   X,
   Send,
   RotateCcw,
-  Bot,
   Check,
   Copy,
-  MessageSquare,
 } from 'lucide-react';
 
 interface ChatMessage {
@@ -169,20 +167,26 @@ export function VirtualAssistant() {
 
   return (
     <>
-      {/* Botão Flutuante com Ícone Desconstruído e Efeito de Movimento (Pulse / Float) */}
+      {/* Botão Flutuante com Robozinho 3D Realista Flutuando / Mexendo */}
       {!isOpen && (
         <div className="fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-[999]">
           <button
             type="button"
             onClick={() => setIsOpen(true)}
             aria-label="Abrir Assistente da Vitrine"
-            className="group relative flex items-center gap-2.5 px-4 sm:px-5 py-3 rounded-full bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-white font-black shadow-[0_10px_35px_rgba(245,158,11,0.5)] hover:shadow-[0_14px_45px_rgba(245,158,11,0.7)] hover:scale-105 active:scale-95 transition-all duration-300 border border-amber-300/40"
+            className="group relative flex items-center gap-3 px-4 sm:px-5 py-2.5 rounded-full bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-white font-black shadow-[0_10px_35px_rgba(245,158,11,0.55)] hover:shadow-[0_14px_45px_rgba(245,158,11,0.75)] hover:scale-105 active:scale-95 transition-all duration-300 border border-amber-300/40"
           >
-            {/* Ícone Desconstruído com Animação Flutuante */}
-            <div className="relative w-8 h-8 rounded-full bg-black/30 flex items-center justify-center shrink-0 border border-white/25 shadow-inner">
-              <Sparkles className="w-4 h-4 text-amber-200 animate-spin [animation-duration:8s]" />
-              <span className="absolute -top-1 -right-1 w-3 h-3 bg-emerald-400 rounded-full border-2 border-[#090d16] animate-ping opacity-75" />
-              <span className="absolute -top-1 -right-1 w-3 h-3 bg-emerald-400 rounded-full border-2 border-[#090d16]" />
+            {/* Imagem do Robozinho 3D Flutuando com Animação Fluida */}
+            <div className="relative w-10 h-10 rounded-full overflow-hidden bg-black/40 border border-amber-300/60 shadow-lg shrink-0">
+              <Image
+                src="/images/assistant-bot.jpg"
+                alt="Robozinho Assistente 3D"
+                width={40}
+                height={40}
+                className="w-full h-full object-cover animate-float-bot"
+              />
+              <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-emerald-400 rounded-full border-2 border-[#090d16] animate-ping opacity-75" />
+              <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-emerald-400 rounded-full border-2 border-[#090d16]" />
             </div>
 
             <span className="text-sm font-black tracking-wide text-white">
@@ -197,10 +201,16 @@ export function VirtualAssistant() {
         <div className="fixed inset-x-2 bottom-20 lg:inset-x-auto lg:bottom-6 lg:right-6 lg:w-[420px] max-h-[82vh] h-[580px] z-[999] flex flex-col bg-[#0b0f19] rounded-3xl border-2 border-amber-500/30 shadow-[0_20px_70px_rgba(0,0,0,0.95)] overflow-hidden animate-in fade-in zoom-in-95 duration-200">
           
           {/* Barra Superior Limpa e Organizada */}
-          <div className="px-5 py-4 bg-[#111724] border-b border-white/10 flex items-center justify-between shrink-0">
+          <div className="px-5 py-3.5 bg-[#111724] border-b border-white/10 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-300 shrink-0">
-                <Sparkles className="w-5 h-5 text-amber-400" />
+              <div className="relative w-10 h-10 rounded-2xl overflow-hidden bg-black/40 border border-amber-400/40 shadow-md shrink-0">
+                <Image
+                  src="/images/assistant-bot.jpg"
+                  alt="Assistente 3D"
+                  width={40}
+                  height={40}
+                  className="w-full h-full object-cover animate-float-bot"
+                />
               </div>
               <div>
                 <h3 className="font-black text-white text-base leading-tight">
@@ -242,44 +252,67 @@ export function VirtualAssistant() {
                   msg.role === 'user' ? 'items-end' : 'items-start'
                 }`}
               >
-                <div
-                  className={`max-w-[88%] p-3.5 sm:p-4 rounded-2xl text-sm leading-relaxed ${
-                    msg.role === 'user'
-                      ? 'bg-gradient-to-r from-amber-500 to-orange-600 text-white font-bold rounded-br-none shadow-md'
-                      : 'bg-[#141b29] border border-white/10 text-slate-100 rounded-bl-none shadow-md'
-                  }`}
-                >
-                  {renderFormattedText(msg.content)}
-
-                  {msg.role === 'assistant' && msg.id !== 'welcome' && (
-                    <div className="mt-2 pt-1.5 border-t border-white/10 flex justify-end">
-                      <button
-                        type="button"
-                        onClick={() => handleCopyText(msg.id, msg.content)}
-                        className="inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-amber-300 font-semibold transition"
-                      >
-                        {copiedId === msg.id ? (
-                          <>
-                            <Check className="w-3 h-3 text-emerald-400" />
-                            <span className="text-emerald-400">Copiado</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="w-3 h-3" />
-                            <span>Copiar</span>
-                          </>
-                        )}
-                      </button>
+                <div className="flex items-end gap-2.5 max-w-[90%]">
+                  {msg.role === 'assistant' && (
+                    <div className="relative w-7 h-7 rounded-xl overflow-hidden bg-black/40 border border-amber-400/30 shrink-0 mb-1">
+                      <Image
+                        src="/images/assistant-bot.jpg"
+                        alt="Bot"
+                        width={28}
+                        height={28}
+                        className="w-full h-full object-cover"
+                      />
                     </div>
                   )}
+
+                  <div
+                    className={`p-3.5 sm:p-4 rounded-2xl text-sm leading-relaxed ${
+                      msg.role === 'user'
+                        ? 'bg-gradient-to-r from-amber-500 to-orange-600 text-white font-bold rounded-br-none shadow-md'
+                        : 'bg-[#141b29] border border-white/10 text-slate-100 rounded-bl-none shadow-md'
+                    }`}
+                  >
+                    {renderFormattedText(msg.content)}
+
+                    {msg.role === 'assistant' && msg.id !== 'welcome' && (
+                      <div className="mt-2 pt-1.5 border-t border-white/10 flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() => handleCopyText(msg.id, msg.content)}
+                          className="inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-amber-300 font-semibold transition"
+                        >
+                          {copiedId === msg.id ? (
+                            <>
+                              <Check className="w-3 h-3 text-emerald-400" />
+                              <span className="text-emerald-400">Copiado</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="w-3 h-3" />
+                              <span>Copiar</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             ))}
 
-            {/* Animação de Pensando com Bolinhas */}
+            {/* Animação de Pensando com Avatar 3D */}
             {isLoading && (
-              <div className="flex items-start">
-                <div className="p-3.5 rounded-2xl bg-[#141b29] border border-white/10 rounded-bl-none shadow-md flex items-center gap-2">
+              <div className="flex items-end gap-2.5">
+                <div className="relative w-7 h-7 rounded-xl overflow-hidden bg-black/40 border border-amber-400/30 shrink-0 mb-1">
+                  <Image
+                    src="/images/assistant-bot.jpg"
+                    alt="Bot Pensando"
+                    width={28}
+                    height={28}
+                    className="w-full h-full object-cover animate-pulse"
+                  />
+                </div>
+                <div className="p-3 rounded-2xl bg-[#141b29] border border-white/10 rounded-bl-none shadow-md flex items-center gap-2">
                   <span className="text-xs font-bold text-amber-300">
                     Digitando
                   </span>

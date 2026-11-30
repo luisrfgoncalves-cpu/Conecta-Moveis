@@ -59,6 +59,21 @@ body {
   hyphens: auto;
 }
 
+/* Animação suave e realista do Robo Assistente */
+@keyframes float-bot {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg) scale(1);
+  }
+  50% {
+    transform: translateY(-8px) rotate(3deg) scale(1.03);
+  }
+}
+
+.animate-float-bot {
+  animation: float-bot 3.5s ease-in-out infinite;
+}
+
+
 /* Botão de Retorno 3D com Micro-LED e Chanfro Tátil */
 .btn-back-3d {
   position: relative;
