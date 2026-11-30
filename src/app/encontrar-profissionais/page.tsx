@@ -1,7 +1,6 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { UserX, ChevronLeft, ChevronRight } from 'lucide-react';
-import { PlatformNotice } from '@/components/legal/PlatformNotice';
 import { searchProfessionals, SearchFilters as FilterType } from '@/lib/search/actions';
 import { listMunicipios } from '@/lib/geo/actions';
 import { AviseMeForm } from '@/components/search/AviseMeForm';
@@ -87,8 +86,7 @@ export default async function EncontrarProfissionaisPage({ searchParams }: PageP
         </div>
       </div>
 
-      {/* Aviso Único e Claro da Plataforma */}
-      <PlatformNotice />
+      {/* PlatformNotice exibido apenas no Footer — sem repetição aqui */}
 
       {/* Layout de Conteúdo: Filtros + Lista */}
       <div className="flex flex-col lg:flex-row gap-8 items-start">
@@ -171,10 +169,10 @@ export default async function EncontrarProfissionaisPage({ searchParams }: PageP
           ) : (
             <>
               {/* Contagem de Paginação */}
-              <div className="text-xs text-slate-400">
-                Exibindo <span className="text-white font-semibold">{startRecord}</span> a{' '}
-                <span className="text-white font-semibold">{endRecord}</span> de{' '}
-                <span className="text-white font-semibold">{result.total}</span>{' '}
+              <div className="text-sm text-slate-300 font-medium">
+                Exibindo <span className="text-white font-bold">{startRecord}</span> a{' '}
+                <span className="text-white font-bold">{endRecord}</span> de{' '}
+                <span className="text-white font-bold">{result.total}</span>{' '}
                 {result.total === 1 ? 'profissional' : 'profissionais'}
               </div>
 
@@ -196,20 +194,20 @@ export default async function EncontrarProfissionaisPage({ searchParams }: PageP
                     {result.page > 1 ? (
                       <Link
                         href={getPaginationUrl(result.page - 1)}
-                        className="inline-flex items-center gap-1 px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 text-xs font-bold border border-white/10 transition"
+                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-100 text-sm font-bold border border-white/15 transition min-h-[44px]"
                       >
                         <ChevronLeft className="w-4 h-4" />
                         <span>Anterior</span>
                       </Link>
                     ) : (
-                      <span className="inline-flex items-center gap-1 px-4 py-2 rounded-xl bg-white/5 text-slate-600 text-xs font-bold border border-white/5 cursor-not-allowed">
+                      <span className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/5 text-slate-600 text-sm font-bold border border-white/5 cursor-not-allowed min-h-[44px]">
                         <ChevronLeft className="w-4 h-4" />
                         <span>Anterior</span>
                       </span>
                     )}
                   </div>
 
-                  <div className="text-xs font-medium text-slate-400">
+                  <div className="text-sm font-medium text-slate-300">
                     Página <span className="text-white font-bold">{result.page}</span> de{' '}
                     <span className="text-white font-bold">{result.totalPages}</span>
                   </div>
@@ -218,13 +216,13 @@ export default async function EncontrarProfissionaisPage({ searchParams }: PageP
                     {result.page < result.totalPages ? (
                       <Link
                         href={getPaginationUrl(result.page + 1)}
-                        className="inline-flex items-center gap-1 px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 text-xs font-bold border border-white/10 transition"
+                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-100 text-sm font-bold border border-white/15 transition min-h-[44px]"
                       >
                         <span>Próxima</span>
                         <ChevronRight className="w-4 h-4" />
                       </Link>
                     ) : (
-                      <span className="inline-flex items-center gap-1 px-4 py-2 rounded-xl bg-white/5 text-slate-600 text-xs font-bold border border-white/5 cursor-not-allowed">
+                      <span className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/5 text-slate-600 text-sm font-bold border border-white/5 cursor-not-allowed min-h-[44px]">
                         <span>Próxima</span>
                         <ChevronRight className="w-4 h-4" />
                       </span>

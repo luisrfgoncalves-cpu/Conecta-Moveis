@@ -7,7 +7,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { signIn, resendConfirmationEmail } from '@/lib/auth/actions';
 import { signInSchema, type SignInInput } from '@/lib/auth/schemas';
-import { Eye, EyeOff, Loader2, MailCheck, AlertTriangle, UserCheck } from 'lucide-react';
+import { Eye, EyeOff, Loader2, MailCheck, AlertTriangle, UserCheck, Wrench, Search } from 'lucide-react';
+import { BorderBeam } from '@/components/ui/MotionPrimitives';
 
 export function SignInForm() {
   const router = useRouter();
@@ -91,11 +92,35 @@ export function SignInForm() {
   }
 
   return (
-    <div className="glass-panel rounded-2xl p-8 w-full max-w-md mx-auto border border-white/10">
-      <h1 className="text-2xl font-black text-white mb-2">Entrar na conta</h1>
-      <p className="text-sm text-slate-400 mb-8">
-        Acesse o painel para gerenciar seu perfil e contatos.
+    <div className="relative overflow-hidden rounded-3xl p-6 sm:p-8 w-full max-w-md mx-auto bg-gradient-to-b from-[#131926]/95 to-[#0b0f19]/98 border border-white/15 shadow-2xl backdrop-blur-2xl">
+      <BorderBeam size={200} duration={10} colorFrom="#f59e0b" colorTo="#ea580c" />
+      <h1 className="text-2xl sm:text-3xl font-black text-white mb-2">Entrar na conta</h1>
+      <p className="text-sm sm:text-base text-slate-300 mb-6">
+        Já tem cadastro? Entre com seu e-mail e senha abaixo.
       </p>
+
+      {/* Atalho claro de escolha para novos usuários */}
+      <div className="mb-6 p-4 rounded-2xl bg-white/[0.04] border border-white/10 space-y-3">
+        <p className="text-xs sm:text-sm font-bold text-slate-200">
+          Primeira vez aqui? Crie sua conta gratuita:
+        </p>
+        <div className="grid grid-cols-2 gap-2.5">
+          <Link
+            href="/criar-conta?tipo=profissional"
+            className="flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-white transition text-center min-h-[76px]"
+          >
+            <Wrench className="w-5 h-5 text-amber-400" />
+            <span className="text-xs sm:text-sm font-bold leading-tight">Sou Profissional</span>
+          </Link>
+          <Link
+            href="/criar-conta?tipo=cliente"
+            className="flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-white transition text-center min-h-[76px]"
+          >
+            <Search className="w-5 h-5 text-emerald-400" />
+            <span className="text-xs sm:text-sm font-bold leading-tight">Quero Contratar</span>
+          </Link>
+        </div>
+      </div>
 
       {hasConfirmationError && (
         <div role="alert" className="mb-4 p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-sm flex items-start gap-2.5">
@@ -175,7 +200,7 @@ export function SignInForm() {
             autoComplete="email"
             aria-invalid={!!errors.email}
             aria-describedby={errors.email ? 'email-error' : undefined}
-            className="w-full bg-black/30 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-orange-500/50 focus:border-orange-500/50 transition aria-[invalid=true]:border-red-500/50"
+            className="w-full bg-black/40 border border-white/20 rounded-2xl px-4 py-3.5 text-base text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-400 transition aria-[invalid=true]:border-red-500/50 min-h-[48px]"
             placeholder="seu@email.com"
             {...register('email')}
           />
@@ -202,7 +227,7 @@ export function SignInForm() {
               autoComplete="current-password"
               aria-invalid={!!errors.password}
               aria-describedby={errors.password ? 'password-error' : undefined}
-              className="w-full bg-black/30 border border-white/20 rounded-xl px-4 py-3 pr-12 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-orange-500/50 focus:border-orange-500/50 transition aria-[invalid=true]:border-red-500/50"
+              className="w-full bg-black/40 border border-white/20 rounded-2xl px-4 py-3.5 pr-12 text-base text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-400 transition aria-[invalid=true]:border-red-500/50 min-h-[48px]"
               placeholder="••••••••"
               {...register('password')}
             />
@@ -225,7 +250,7 @@ export function SignInForm() {
         <button
           type="submit"
           disabled={isPending}
-          className="btn-neon w-full py-3.5 text-sm flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+          className="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 hover:brightness-110 text-white text-base font-extrabold tracking-wide flex items-center justify-center gap-2 shadow-lg shadow-amber-950/40 border border-amber-400/40 active:scale-[0.98] transition disabled:opacity-60 disabled:cursor-not-allowed min-h-[50px]"
         >
           {isPending ? (
             <>

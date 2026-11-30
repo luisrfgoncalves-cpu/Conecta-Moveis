@@ -26,6 +26,21 @@ module.exports = {
           primary: '#ea580c',
         },
       },
+      animation: {
+        shimmer: 'shimmer 3s linear infinite',
+        'border-beam': 'border-beam var(--duration, 8s) infinite linear',
+      },
+      keyframes: {
+        shimmer: {
+          '0%': { backgroundPosition: '200% 0' },
+          '100%': { backgroundPosition: '-200% 0' },
+        },
+        'border-beam': {
+          '100%': {
+            'offset-distance': '100%',
+          },
+        },
+      },
     },
   },
   plugins: [],

@@ -38,9 +38,9 @@ export async function getSignupMode(): Promise<'aberto' | 'somente_convite' | 'f
       }
     }
   } catch {
-    // Fallback padrão
+    // Fallback padrão: cadastro sempre aberto sem barreiras
   }
-  return 'somente_convite';
+  return 'aberto';
 }
 
 /**

@@ -135,9 +135,9 @@ export const SYSTEM_SETTINGS_REGISTRY: Record<string, SystemSetting> = {
   },
   signup_mode: {
     key: 'signup_mode',
-    value: 'somente_convite',
+    value: 'aberto',
     value_type: 'string',
-    default_value: 'somente_convite',
+    default_value: 'aberto',
     scope: 'global',
     description: 'Modo de cadastro de novos usuários (aberto, somente_convite, fechado)',
     requires_infra_profile: 'gratuito',

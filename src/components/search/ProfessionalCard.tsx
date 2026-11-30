@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { MapPin, Building, ShieldCheck, Clock, ArrowRight } from 'lucide-react';
 import { PublicProfessional } from '@/lib/search/actions';
+import { SpotlightCard } from '@/components/ui/SpotlightCard';
 
 interface ProfessionalCardProps {
   professional: PublicProfessional;
@@ -26,13 +27,16 @@ export function ProfessionalCard({ professional, isOwner }: ProfessionalCardProp
   };
 
   return (
-    <div className="glass-card rounded-2xl p-6 border border-white/10 hover:border-orange-500/50 transition flex flex-col justify-between group">
+    <SpotlightCard
+      className="flex flex-col justify-between group"
+      spotlightColor="rgba(245, 158, 11, 0.18)"
+    >
       <div className="space-y-4">
-        {/* Topo do Card: Avatar + Informações Básicas */}
+        {/* Topo do Card: Avatar + Informações Básicas com Tipografia Nítida */}
         <div className="flex items-start gap-4">
           <div
-            title={`Foto ou iniciais de ${professional.display_name}`}
-            className="relative w-14 h-14 rounded-2xl bg-slate-900 border border-white/20 overflow-hidden flex items-center justify-center shrink-0"
+            title={`Foto de perfil ou logotipo de ${professional.display_name}`}
+            className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-slate-900 border border-white/20 overflow-hidden flex items-center justify-center shrink-0 shadow-md group-hover:border-amber-400/60 transition"
           >
             {professional.avatar_url ? (
               <Image
@@ -40,50 +44,49 @@ export function ProfessionalCard({ professional, isOwner }: ProfessionalCardProp
                 alt={professional.display_name}
                 fill
                 className="object-cover"
+                sizes="(max-width: 640px) 56px, 64px"
               />
             ) : (
-              <span className="text-lg font-black text-slate-300">
+              <span className="text-base sm:text-lg font-black text-amber-300">
                 {getInitials(professional.display_name)}
               </span>
             )}
           </div>
 
           <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
               <Link
                 href={`/profissionais/${professional.slug}`}
-                className="text-lg font-black text-white hover:text-orange-400 transition truncate"
+                className="text-base sm:text-lg font-black text-white hover:text-amber-400 transition truncate max-w-full block"
               >
                 {professional.display_name}
               </Link>
               {isOwner && (
                 <span
                   title="Este anúncio pertence à sua conta."
-                  className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-orange-500/20 text-orange-400 border border-orange-500/40"
+                  className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40"
                 >
                   Seu anúncio
                 </span>
               )}
               {professional.is_featured && (
                 <span
-                  title="Destaque patrocinado por plano de visibilidade comercial. Não representa recomendação de qualidade pela plataforma."
-                  className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-orange-500/20 text-orange-400 border border-orange-500/30"
+                  title="Destaque patrocinado por plano comercial"
+                  className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-orange-500/20 text-orange-300 border border-orange-500/40"
                 >
-                  {process.env.NEXT_PUBLIC_BILLING_MODE === 'test'
-                    ? 'Destaque patrocinado (Teste)'
-                    : 'Destaque patrocinado'}
+                  Destaque
                 </span>
               )}
             </div>
 
             {professional.company_name && (
-              <p className="text-xs sm:text-sm text-slate-200 flex items-center gap-1.5 mt-0.5 truncate font-medium">
-                <Building className="w-3.5 h-3.5 text-slate-300 shrink-0" />
-                <span>{professional.company_name}</span>
+              <p className="text-xs sm:text-sm text-slate-300 flex items-center gap-1.5 mt-0.5 truncate font-medium">
+                <Building className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                <span className="truncate">{professional.company_name}</span>
               </p>
             )}
 
-            <p className="text-xs sm:text-sm text-slate-100 flex items-center gap-1.5 mt-1 font-semibold">
+            <p className="text-xs sm:text-sm text-slate-200 flex items-center gap-1.5 mt-1 font-semibold">
               <MapPin className="w-3.5 h-3.5 text-sky-400 shrink-0" />
               <span>
                 {professional.city} - {professional.state}
@@ -92,21 +95,21 @@ export function ProfessionalCard({ professional, isOwner }: ProfessionalCardProp
           </div>
         </div>
 
-        {/* Selos Permitidos */}
-        <div className="flex flex-wrap gap-1.5 pt-1">
+        {/* Selos de Verificação & Status */}
+        <div className="flex flex-wrap gap-2 pt-0.5">
           <span
-            title="Informação automática; não é recomendação."
-            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+            title="E-mail verificado pela plataforma"
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/20"
           >
-            <ShieldCheck className="w-3 h-3" />
-            E-mail confirmado
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+            Ativo na plataforma
           </span>
           {isNew() && (
             <span
-              title="Informação automática; não é recomendação."
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20"
+              title="Perfil cadastrado recentemente"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs sm:text-sm font-semibold bg-amber-500/10 text-amber-300 border border-amber-500/20"
             >
-              <Clock className="w-3 h-3" />
+              <Clock className="w-3.5 h-3.5 text-amber-400" />
               Perfil novo
             </span>
           )}
@@ -114,24 +117,24 @@ export function ProfessionalCard({ professional, isOwner }: ProfessionalCardProp
 
         {/* Bio Curta com proteção anti-estouro */}
         {professional.bio && (
-          <p className="text-xs sm:text-sm text-slate-200 line-clamp-3 leading-relaxed text-safe-wrap font-normal">
+          <p className="text-sm sm:text-base text-slate-200 line-clamp-3 leading-relaxed text-safe-wrap font-normal">
             {professional.bio}
           </p>
         )}
 
-        {/* Tags de Especialidades */}
+        {/* Tags de Especialidades Elegantes */}
         {professional.specialties && professional.specialties.length > 0 && (
-          <div className="pt-2 flex flex-wrap gap-1.5">
+          <div className="pt-2 flex flex-wrap gap-2">
             {professional.specialties.slice(0, 3).map((spec) => (
               <span
                 key={spec.id}
-                className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/10 text-slate-100 border border-white/20"
+                className="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-white/5 text-slate-100 border border-white/10 group-hover:border-amber-400/30 transition"
               >
                 {spec.name}
               </span>
             ))}
             {professional.specialties.length > 3 && (
-              <span className="px-2 py-1 rounded-lg text-xs text-orange-300 font-bold bg-orange-500/10 border border-orange-500/20">
+              <span className="px-3 py-1.5 rounded-xl text-xs sm:text-sm text-amber-300 font-bold bg-amber-500/15 border border-amber-500/30">
                 +{professional.specialties.length - 3}
               </span>
             )}
@@ -139,18 +142,17 @@ export function ProfessionalCard({ professional, isOwner }: ProfessionalCardProp
         )}
       </div>
 
-      {/* Ação Inferior */}
-      <div className="mt-5 pt-4 border-t border-white/10 flex items-center justify-between">
-        <span className="text-xs text-slate-300 font-medium">Publicado pelo anunciante</span>
+      {/* Ação Inferior: Botão tátil e limpo */}
+      <div className="mt-5 pt-4 border-t border-white/10 flex items-center justify-between gap-3">
+        <span className="text-xs sm:text-sm text-slate-400 font-medium">Anúncio Verificado</span>
         <Link
           href={`/profissionais/${professional.slug}`}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-500/20 hover:bg-orange-500 text-orange-300 hover:text-white border border-orange-500/40 text-xs font-black uppercase tracking-wider transition shadow-sm group-hover:scale-105"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500 text-amber-300 hover:text-white border border-amber-500/30 text-sm font-black uppercase tracking-wider transition-all duration-150 shadow-sm group-hover:border-amber-400/60 active:scale-95 min-h-[44px]"
         >
           <span>Ver perfil</span>
-          <ArrowRight className="w-3.5 h-3.5" />
+          <ArrowRight className="w-4 h-4" />
         </Link>
       </div>
-    </div>
+    </SpotlightCard>
   );
 }
-

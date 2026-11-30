@@ -7,7 +7,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { signUp } from '@/lib/auth/actions';
 import { signUpSchema, type SignUpInput } from '@/lib/auth/schemas';
-import { Eye, EyeOff, Loader2, CheckCircle2 } from 'lucide-react';
+import { Eye, EyeOff, Loader2, CheckCircle2, Wrench, Search } from 'lucide-react';
+import { BorderBeam } from '@/components/ui/MotionPrimitives';
 
 export function SignUpForm() {
   const router = useRouter();
@@ -15,6 +16,8 @@ export function SignUpForm() {
   const [serverError, setServerError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const initialTipo = searchParams.get('tipo') === 'cliente' ? 'cliente' : 'profissional';
+  const [userType, setUserType] = useState<'profissional' | 'cliente'>(initialTipo);
   const [isPending, startTransition] = useTransition();
 
   const initialToken = searchParams.get('convite') || searchParams.get('token') || '';
@@ -28,15 +31,18 @@ export function SignUpForm() {
   } = useForm<SignUpInput>({
     resolver: zodResolver(signUpSchema),
     defaultValues: {
+      userType: initialTipo,
       inviteToken: initialToken,
       campaignRef: initialRef,
     },
   });
 
   useEffect(() => {
+    setUserType(initialTipo);
+    setValue('userType', initialTipo);
     if (initialToken) setValue('inviteToken', initialToken);
     if (initialRef) setValue('campaignRef', initialRef);
-  }, [initialToken, initialRef, setValue]);
+  }, [initialTipo, initialToken, initialRef, setValue]);
 
   function onSubmit(data: SignUpInput) {
     setServerError('');
@@ -70,9 +76,10 @@ export function SignUpForm() {
   }
 
   return (
-    <div className="glass-panel rounded-2xl p-8 w-full max-w-md mx-auto border border-white/10">
-      <h1 className="text-2xl font-black text-white mb-2">Criar conta grátis</h1>
-      <p className="text-sm text-slate-400 mb-8">
+    <div className="relative overflow-hidden rounded-3xl p-6 sm:p-8 w-full max-w-md mx-auto bg-gradient-to-b from-[#131926]/95 to-[#0b0f19]/98 border border-white/15 shadow-2xl backdrop-blur-2xl">
+      <BorderBeam size={220} duration={10} colorFrom="#f59e0b" colorTo="#ea580c" />
+      <h1 className="text-2xl sm:text-3xl font-black text-white mb-2">Criar conta grátis</h1>
+      <p className="text-sm sm:text-base text-slate-300 mb-7">
         Encontre profissionais ou divulgue seus serviços de móveis em Jundiaí e região.
       </p>
 
@@ -83,6 +90,49 @@ export function SignUpForm() {
       )}
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
+        {/* Seletor de Tipo de Perfil */}
+        <div>
+          <label className="block text-sm font-semibold text-slate-300 mb-2">
+            Qual é o seu objetivo?
+          </label>
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                setUserType('profissional');
+                setValue('userType', 'profissional');
+              }}
+              className={`p-3 rounded-xl border flex flex-col items-center justify-center gap-1.5 transition text-center ${
+                userType === 'profissional'
+                  ? 'border-orange-500 bg-orange-500/20 text-white shadow-sm'
+                  : 'border-white/10 bg-white/5 text-slate-400 hover:border-white/20 hover:text-white'
+              }`}
+            >
+              <Wrench className="w-5 h-5 text-amber-400" />
+              <span className="text-sm font-bold">Sou Profissional</span>
+              <span className="text-xs text-slate-300">Divulgar meus serviços</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setUserType('cliente');
+                setValue('userType', 'cliente');
+              }}
+              className={`p-3.5 rounded-2xl border flex flex-col items-center justify-center gap-1.5 transition text-center min-h-[92px] ${
+                userType === 'cliente'
+                  ? 'border-amber-500 bg-amber-500/20 text-white shadow-sm'
+                  : 'border-white/10 bg-white/5 text-slate-400 hover:border-white/20 hover:text-white'
+              }`}
+            >
+              <Search className="w-5 h-5 text-emerald-400" />
+              <span className="text-sm font-bold">Quero Contratar</span>
+              <span className="text-xs text-slate-300">Buscar profissionais</span>
+            </button>
+          </div>
+          <input type="hidden" {...register('userType')} />
+        </div>
+
         <div>
           <label htmlFor="fullName" className="block text-sm font-semibold text-slate-300 mb-1.5">
             Nome completo
@@ -217,7 +267,7 @@ export function SignUpForm() {
         <button
           type="submit"
           disabled={isPending}
-          className="btn-neon w-full py-3.5 text-sm flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+          className="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 hover:brightness-110 text-white text-base font-extrabold tracking-wide flex items-center justify-center gap-2 shadow-lg shadow-amber-950/40 border border-amber-400/40 active:scale-[0.98] transition disabled:opacity-60 disabled:cursor-not-allowed min-h-[50px]"
         >
           {isPending ? (
             <>

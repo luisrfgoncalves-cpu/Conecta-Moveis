@@ -91,31 +91,21 @@ export default async function PainelPage() {
         )}
       </div>
 
-      {/* Aviso de e-mail não confirmado */}
-      {!user.email_confirmed_at && (
-        <div role="status" className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-sm">
-          <strong className="font-bold">Confirme seu e-mail</strong>
-          <p className="mt-0.5 text-amber-400/80">
-            Verifique sua caixa de entrada e clique no link de confirmação para ativar todas as funcionalidades.
-          </p>
-        </div>
-      )}
-
       {/* Banner explicativo para quem ainda não tem perfil profissional */}
       {!hasProfessionalProfile && (
-        <div className="glass-panel p-6 rounded-2xl border border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <h3 className="text-base font-bold text-white flex items-center gap-2">
-              <Wrench className="w-4 h-4 text-orange-400" />
+        <div className="rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-[#161e2e]/95 to-[#0b0f19]/98 border border-amber-500/25 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 shadow-xl">
+          <div className="space-y-2">
+            <h3 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2.5">
+              <Wrench className="w-5 h-5 text-amber-400" />
               Você presta serviços moveleiros?
             </h3>
-            <p className="text-xs text-slate-300 leading-relaxed max-w-xl">
+            <p className="text-sm sm:text-base text-slate-200 leading-relaxed max-w-xl">
               Crie seu perfil profissional no catálogo. É gratuito no período de lançamento e permite que você receba contatos diretos no WhatsApp.
             </p>
           </div>
           <Link
             href="/painel/perfil"
-            className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-bold text-orange-400 transition shrink-0"
+            className="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 hover:brightness-110 text-sm font-black uppercase tracking-wider text-white transition shrink-0 text-center min-h-[48px] flex items-center justify-center shadow-lg"
           >
             Criar meu anúncio
           </Link>
@@ -124,7 +114,7 @@ export default async function PainelPage() {
 
       {/* Atalhos rápidos contextuais */}
       <section aria-labelledby="quick-links-title">
-        <h2 id="quick-links-title" className="text-sm font-black uppercase tracking-wider text-slate-400 mb-4">
+        <h2 id="quick-links-title" className="text-sm sm:text-base font-black uppercase tracking-wider text-slate-300 mb-4">
           Acesso rápido
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -132,17 +122,17 @@ export default async function PainelPage() {
             <Link
               key={href}
               href={href}
-              className="glass-card rounded-2xl p-5 flex items-start gap-4 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
+              className="rounded-3xl p-5 sm:p-6 bg-[#101622]/90 border border-white/15 hover:border-amber-500/45 flex items-start gap-4 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 transition-all shadow-lg"
             >
-              <div className="w-10 h-10 rounded-xl bg-orange-500/15 border border-orange-500/25 flex items-center justify-center text-orange-400 flex-shrink-0 group-hover:bg-orange-500/25 transition">
-                <Icon className="w-5 h-5" aria-hidden />
+              <div className="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/25 flex items-center justify-center text-amber-400 flex-shrink-0 group-hover:bg-amber-500/25 transition">
+                <Icon className="w-6 h-6" aria-hidden />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-bold text-white group-hover:text-orange-300 transition flex items-center gap-1">
+                <p className="text-base sm:text-lg font-bold text-white group-hover:text-amber-300 transition flex items-center gap-1.5">
                   {label}
-                  <ArrowRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition" aria-hidden />
+                  <ArrowRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition" aria-hidden />
                 </p>
-                <p className="text-xs text-slate-400 mt-0.5 leading-relaxed">{desc}</p>
+                <p className="text-sm text-slate-300 mt-1 leading-relaxed">{desc}</p>
               </div>
             </Link>
           ))}
@@ -150,7 +140,7 @@ export default async function PainelPage() {
       </section>
 
       {/* Aviso legal */}
-      <p className="text-xs text-slate-500 leading-relaxed border-t border-white/8 pt-6">
+      <p className="text-sm text-slate-400 leading-relaxed border-t border-white/10 pt-6">
         Este painel é pessoal e intransferível. A plataforma não participa de orçamentos, contratos ou pagamentos e não garante a qualidade ou o resultado dos serviços anunciados.
       </p>
     </div>

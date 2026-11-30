@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS public.invite_redemptions (
 -- 3. Registro de Novas Configurações Globais da Fase 20
 INSERT INTO public.system_settings (key, value, value_type, default_value, min_value, max_value, scope, description, requires_infra_profile, requires_legal_review)
 VALUES
-  ('signup_mode', '"somente_convite"'::jsonb, 'string', '"somente_convite"'::jsonb, NULL, NULL, 'global', 'Modo de cadastro de novos usuários: aberto, somente_convite ou fechado', 'gratuito', false),
+  ('signup_mode', '"aberto"'::jsonb, 'string', '"aberto"'::jsonb, NULL, NULL, 'global', 'Modo de cadastro de novos usuários: aberto, somente_convite ou fechado', 'gratuito', false),
   ('default_trial_days', '30'::jsonb, 'number', '30'::jsonb, 1, 365, 'global', 'Número padrão de dias de teste concedido em novos convites', 'gratuito', false),
   ('maintenance_mode', 'false'::jsonb, 'boolean', 'false'::jsonb, NULL, NULL, 'global', 'Ativa tela de manutenção temporária do site', 'gratuito', false),
   ('notification_banner_text', '""'::jsonb, 'string', '""'::jsonb, NULL, NULL, 'global', 'Texto de aviso global no topo da plataforma', 'gratuito', false)

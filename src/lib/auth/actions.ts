@@ -34,7 +34,7 @@ export async function signUp(formData: unknown): Promise<ActionResult> {
   const parsed = signUpSchema.safeParse(formData);
   if (!parsed.success) return { error: parsed.error.errors[0].message };
 
-  const { email, password, fullName, inviteToken, campaignRef } = parsed.data;
+  const { email, password, fullName, inviteToken, campaignRef, userType } = parsed.data;
 
   // 1. Verificar Modo de Cadastro Global (signup_mode)
   const signupMode = await getSignupMode();
@@ -42,22 +42,10 @@ export async function signUp(formData: unknown): Promise<ActionResult> {
     return { error: 'Novos cadastros estão temporariamente suspensos no momento.' };
   }
 
-  if (signupMode === 'somente_convite') {
-    if (!inviteToken || !inviteToken.trim()) {
-      return {
-        error: 'O cadastro no momento é exclusivo para convidados. Informe um código de convite válido.',
-      };
-    }
+  // Se tiver código de convite informado, valida
+  if (inviteToken && inviteToken.trim()) {
     const tokenCheck = await validateInviteToken(inviteToken);
-    if (!tokenCheck.valid) {
-      return {
-        error: tokenCheck.error || 'Código de convite inválido ou expirado.',
-      };
-    }
-  } else if (inviteToken && inviteToken.trim()) {
-    // Se o modo estiver aberto mas foi informado convite, valida
-    const tokenCheck = await validateInviteToken(inviteToken);
-    if (!tokenCheck.valid) {
+    if (!tokenCheck.valid && signupMode === 'somente_convite') {
       return {
         error: tokenCheck.error || 'Código de convite inválido ou expirado.',
       };
@@ -76,6 +64,7 @@ export async function signUp(formData: unknown): Promise<ActionResult> {
     options: {
       data: {
         full_name: fullName,
+        user_type: userType || 'profissional',
         age_declaration: true,
         terms_version: '2.0',
         terms_accepted_at: new Date().toISOString(),
@@ -90,6 +79,8 @@ export async function signUp(formData: unknown): Promise<ActionResult> {
     return { error: 'Não foi possível criar a conta. Verifique os dados e tente novamente.' };
   }
 
+  const destination = userType === 'profissional' ? '/painel/perfil' : '/encontrar-profissionais';
+
   // Registrar aceite dos termos (LGPD) e aplicar convite se houver
   if (data.user) {
     const admin = getAdminSupabase();
@@ -99,25 +90,52 @@ export async function signUp(formData: unknown): Promise<ActionResult> {
       privacy_version: '1.0',
     });
 
+    // Se escolheu cliente ou divulgar, salvar intenção do usuário
+    try {
+      await admin.from('user_preferences').upsert({
+        user_id: data.user.id,
+        intent: userType === 'profissional' ? 'divulgar' : 'procurar',
+        updated_at: new Date().toISOString(),
+      });
+    } catch {
+      // tabela de preferências opcional
+    }
+
     if (inviteToken && inviteToken.trim()) {
       await redeemInviteLink(inviteToken.trim(), data.user.id);
     }
   }
 
-  // Se o Supabase retornou uma sessão imediata (confirmação desativada ou automática)
+  // Se o Supabase retornou uma sessão imediata (sem exigência de e-mail)
   if (data.session) {
     revalidatePath('/');
     return {
       success: true,
-      redirectTo: '/painel',
+      redirectTo: destination,
       message: 'Conta criada com sucesso! Bem-vindo(a) à Vitrine Moveleira.',
     };
   }
 
+  // Tenta autenticar automaticamente caso o Supabase permita login direto
+  try {
+    const loginAttempt = await supabase.auth.signInWithPassword({ email, password });
+    if (loginAttempt.data?.session) {
+      revalidatePath('/');
+      return {
+        success: true,
+        redirectTo: destination,
+        message: 'Conta criada com sucesso!',
+      };
+    }
+  } catch {
+    // Continua para o retorno padrão
+  }
+
   return {
     success: true,
+    redirectTo: destination,
     message:
-      'Conta criada com sucesso! Se solicitado, verifique seu e-mail para ativar seu acesso.',
+      'Conta criada com sucesso! Bem-vindo(a) à Vitrine Moveleira.',
   };
 }
 
@@ -135,7 +153,7 @@ export async function signIn(formData: unknown): Promise<ActionResult> {
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { data: authData, error } = await supabase.auth.signInWithPassword({ email, password });
 
   if (error) {
     const errorMsg = error.message?.toLowerCase() || '';
@@ -149,8 +167,28 @@ export async function signIn(formData: unknown): Promise<ActionResult> {
     return { error: 'E-mail ou senha incorretos.' };
   }
 
+  // Descobrir destino apropriado
+  let redirectTarget = '/painel';
+  if (authData.user) {
+    try {
+      const admin = getAdminSupabase();
+      const [{ data: prof }, { data: pref }] = await Promise.all([
+        admin.from('professional_profiles').select('id').eq('user_id', authData.user.id).maybeSingle(),
+        admin.from('user_preferences').select('intent').eq('user_id', authData.user.id).maybeSingle(),
+      ]);
+
+      if (prof) {
+        redirectTarget = '/painel';
+      } else if (pref?.intent === 'procurar' || authData.user.user_metadata?.user_type === 'cliente') {
+        redirectTarget = '/encontrar-profissionais';
+      }
+    } catch {
+      // fallback para /painel
+    }
+  }
+
   revalidatePath('/');
-  return { success: true, redirectTo: '/painel' };
+  return { success: true, redirectTo: redirectTarget };
 }
 
 // ─── Logout ───────────────────────────────────────────────────────────────────

@@ -22,7 +22,8 @@ export function ConditionalShellWrapper({
   return (
     <>
       {!isDashboardOrAdmin && header}
-      <main className="flex-1 w-full relative z-10 flex flex-col">{children}</main>
+      {/* pb-20 no mobile garante que a MobileBottomNav fixa não cubra o conteúdo */}
+      <main className={`flex-1 w-full relative z-10 flex flex-col${!isDashboardOrAdmin ? ' pb-20 lg:pb-0' : ''}`}>{children}</main>
       {!isDashboardOrAdmin && footer}
     </>
   );

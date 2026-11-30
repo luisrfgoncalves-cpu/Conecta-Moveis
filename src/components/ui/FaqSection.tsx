@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { ChevronDown, HelpCircle } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 const faqs = [
   {
@@ -61,55 +62,65 @@ export function FaqSection() {
 
   return (
     <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-      <div className="text-center space-y-2">
-        <div className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-wider text-orange-400">
+      <div className="text-center space-y-2.5">
+        <div className="inline-flex items-center gap-2 text-sm font-black uppercase tracking-wider text-amber-400">
           <HelpCircle className="w-4 h-4" />
           Dúvidas Frequentes
         </div>
-        <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+        <h2 className="text-2xl sm:text-4xl font-black text-white tracking-tight">
           Perguntas Frequentes sobre a Plataforma
         </h2>
-        <p className="text-xs sm:text-sm text-slate-300">
+        <p className="text-base text-slate-300">
           Tudo o que você precisa saber sobre o funcionamento do Vitrine Moveleira.
         </p>
       </div>
 
-      <div className="space-y-3 pt-4">
+      <div className="space-y-3.5 pt-4">
         {faqs.map((faq, idx) => {
           const isOpen = openIndex === idx;
           return (
-            <details
+            <div
               key={idx}
-              open={isOpen}
-              onToggle={(e) => {
-                const isCurrentlyOpen = (e.currentTarget as HTMLDetailsElement).open;
-                if (isCurrentlyOpen) {
-                  setOpenIndex(idx);
-                } else if (openIndex === idx) {
-                  setOpenIndex(null);
-                }
-              }}
-              className="glass-card rounded-2xl border border-white/10 overflow-hidden transition-all duration-200 group"
+              className={`rounded-2xl border transition-all duration-200 overflow-hidden ${
+                isOpen
+                  ? 'bg-[#131926]/95 border-amber-500/40 shadow-lg shadow-amber-950/20'
+                  : 'bg-[#0e131f]/80 border-white/10 hover:border-white/25'
+              }`}
             >
-              <summary
-                className="w-full p-5 text-left flex items-center justify-between gap-4 text-sm sm:text-base font-bold text-white hover:text-orange-400 transition cursor-pointer list-none [&::-webkit-details-marker]:hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
+              <button
+                type="button"
+                onClick={() => setOpenIndex(isOpen ? null : idx)}
+                aria-expanded={isOpen}
+                className="w-full p-5 sm:p-6 text-left flex items-center justify-between gap-4 text-base sm:text-lg font-bold text-white hover:text-amber-300 transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
               >
-                <span>{faq.q}</span>
+                <span className="leading-snug">{faq.q}</span>
                 <ChevronDown
-                  className={`w-5 h-5 text-orange-400 shrink-0 transition-transform duration-300 ${
+                  className={`w-5 h-5 text-amber-400 shrink-0 transition-transform duration-300 ${
                     isOpen ? 'rotate-180' : ''
                   }`}
                   aria-hidden="true"
                 />
-              </summary>
-              <div className="px-5 pb-5 pt-1 text-xs sm:text-sm text-slate-200 leading-relaxed border-t border-white/5 font-normal">
-                {faq.a}
-              </div>
-            </details>
+              </button>
+
+              <AnimatePresence initial={false}>
+                {isOpen && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                    className="overflow-hidden"
+                  >
+                    <div className="px-5 sm:px-6 pb-5 sm:pb-6 pt-1 text-sm sm:text-base text-slate-200 leading-relaxed border-t border-white/10 font-normal">
+                      {faq.a}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           );
         })}
       </div>
     </section>
   );
 }
-
