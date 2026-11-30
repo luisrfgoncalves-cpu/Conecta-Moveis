@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useTransition } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import {
   CATEGORIES_CATALOG,
   type ProfessionalProfileInput,
@@ -13,9 +14,7 @@ import {
   deleteOwnProfile,
 } from '@/lib/profile/actions';
 import { resendConfirmationEmail } from '@/lib/auth/actions';
-import {
-  validateClientImageFile,
-} from '@/lib/storage/clientImage';
+import { validateClientImageFile } from '@/lib/storage/clientImage';
 import { ImageCropperModal } from '@/components/ui/ImageCropperModal';
 import {
   User,
@@ -30,13 +29,18 @@ import {
   ArrowRight,
   ArrowLeft,
   Globe,
-  Lock,
   HelpCircle,
   Edit3,
   ExternalLink,
   CheckCheck,
   Mail,
   MailCheck,
+  Wrench,
+  Images,
+  Send,
+  Copy,
+  Check,
+  Building,
 } from 'lucide-react';
 
 interface Props {
@@ -60,11 +64,51 @@ interface Props {
   isEmailConfirmed: boolean;
 }
 
+// Cidades populares do polo de Jundiaí para seleção em 1 clique
+const QUICK_CITIES = [
+  'Jundiaí',
+  'Várzea Paulista',
+  'Campo Limpo Paulista',
+  'Itupeva',
+  'Louveira',
+  'Vinhedo',
+  'Valinhos',
+  'Cabreúva',
+];
+
+// Bairros populares para seleção rápida
+const QUICK_NEIGHBORHOODS = [
+  'Centro',
+  'Vila Arens',
+  'Eloy Chaves',
+  'Retiro',
+  'Ponte São João',
+  'Medeiros',
+  'Anhangabaú',
+  'Toda a cidade',
+  'Cidades vizinhas',
+];
+
+// Modelos prontos de apresentação para ajudar o profissional
+const BIO_TEMPLATES = [
+  {
+    title: '🔨 Montador de Móveis Prático',
+    text: 'Atuo com montagem e desmontagem de móveis planejados, modulados e convencionais em Jundiaí e região. Tenho ferramentas próprias de qualidade, prezo por pontualidade, cuidado com a sua casa e fino acabamento.',
+  },
+  {
+    title: '🪚 Marcenaria Sob Medida',
+    text: 'Marceneiro com ampla experiência em móveis sob medida, cozinhas, painéis e dormitórios. Trabalho com MDF e ferragens de primeira linha, garantindo durabilidade, projeto personalizado e entrega no prazo combinado.',
+  },
+  {
+    title: '🔧 Reparos, Ajustes e Reformas',
+    text: 'Especialista em manutenção de móveis, regulagem de portas, troca de corrediças, dobradiças, pistões e ajustes em geral. Atendimento ágil e cuidadoso com valores justos em toda a região.',
+  },
+];
+
 export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: Props) {
-  // Se o perfil já existe e está publicado, começa no modo "visualização/edição"
   const hasExistingProfile = !!initialProfile?.id;
   const [isEditMode, setIsEditMode] = useState(!hasExistingProfile);
-  const [currentStep, setCurrentStep] = useState(hasExistingProfile ? 4 : 1);
+  const [currentStep, setCurrentStep] = useState(hasExistingProfile ? 5 : 1);
   const [isPending, startTransition] = useTransition();
   const [serverError, setServerError] = useState('');
   const [serverSuccess, setServerSuccess] = useState('');
@@ -72,7 +116,7 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
   const [resendingEmail, setResendingEmail] = useState(false);
   const [resendEmailSuccess, setResendEmailSuccess] = useState('');
 
-  // Estado do formulário
+  // Form states
   const [profileId, setProfileId] = useState<string | undefined>(initialProfile?.id);
   const [isPublished, setIsPublished] = useState<boolean>(initialProfile?.is_published ?? false);
   const [displayName, setDisplayName] = useState<string>(initialProfile?.display_name ?? '');
@@ -94,22 +138,24 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
   const [cropperRawSrc, setCropperRawSrc] = useState<string | null>(null);
   const [cropperFileName, setCropperFileName] = useState('avatar.webp');
   const [profileSlug, setProfileSlug] = useState<string>(initialProfile?.slug ?? '');
+  const [copiedBioIndex, setCopiedBioIndex] = useState<number | null>(null);
 
-  // Sincronizar avatarUrl se initialProfile for atualizado pelo servidor (ex: revalidatePath)
   useEffect(() => {
     if (initialProfile?.avatar_url && !avatarUrl) {
       setAvatarUrl(initialProfile.avatar_url);
     }
   }, [initialProfile?.avatar_url, avatarUrl]);
 
+  // 5 Etapas Intuitivas e Claras
   const steps = [
-    { number: 1, title: 'Atuação', icon: Sparkles },
-    { number: 2, title: 'Identidade', icon: User },
-    { number: 3, title: 'Especialidades & Região', icon: MapPin },
-    { number: 4, title: 'Contatos & Publicação', icon: Phone },
+    { number: 1, title: 'O que você faz?', icon: Wrench, short: 'Atuação' },
+    { number: 2, title: 'Sua foto e nome', icon: User, short: 'Identidade' },
+    { number: 3, title: 'Onde você atende?', icon: MapPin, short: 'Região' },
+    { number: 4, title: 'Seu WhatsApp', icon: Phone, short: 'Contato' },
+    { number: 5, title: 'Fotos e Publicar', icon: Images, short: 'Publicar' },
   ];
 
-  // Checar se todos os campos estão preenchidos para publicar
+  // Critérios para publicação
   const publishReady =
     !!avatarUrl &&
     displayName.trim().length >= 3 &&
@@ -118,10 +164,9 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
     city.trim().length >= 2 &&
     state.trim().length === 2 &&
     neighborhoodsInput.trim().length > 0 &&
-    whatsapp.trim().length >= 10 &&
-    isEmailConfirmed;
+    whatsapp.trim().length >= 10;
 
-  // Iniciar seleção da imagem e abrir ajustador manual
+  // Imagem de Perfil
   function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
     const rawFile = e.target.files?.[0];
     if (!rawFile) return;
@@ -137,11 +182,12 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
 
     setCropperFileName(rawFile.name);
     const reader = new FileReader();
-    reader.onload = () => { setCropperRawSrc(reader.result as string); };
+    reader.onload = () => {
+      setCropperRawSrc(reader.result as string);
+    };
     reader.readAsDataURL(rawFile);
   }
 
-  // Confirmar recorte e realizar upload
   async function handleConfirmCrop(croppedFile: File) {
     setCropperRawSrc(null);
     setUploadingAvatar(true);
@@ -155,10 +201,10 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
         setServerError(res.error);
       } else if (res.data?.publicUrl) {
         setAvatarUrl(res.data.publicUrl);
-        setServerSuccess('Foto de perfil atualizada e otimizada com sucesso!');
+        setServerSuccess('✅ Foto atualizada com sucesso!');
       }
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Falha ao processar e enviar foto de perfil.';
+      const msg = err instanceof Error ? err.message : 'Falha ao processar foto.';
       setServerError(msg);
     } finally {
       setUploadingAvatar(false);
@@ -171,26 +217,38 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
     );
   }
 
-  // Selecionar ou alternar categoria na Etapa 1
   function selectCategory(catId: string) {
     const category = CATEGORIES_CATALOG.find((c) => c.id === catId);
     if (!category) return;
 
-    // Se já tinha especialidades dessa categoria, desmarca; se não tinha, seleciona as especialidades da categoria
     const catSpecIds = category.specialties.map((s) => s.id);
     const hasAnyFromCat = catSpecIds.some((id) => selectedSpecialties.includes(id));
 
     if (hasAnyFromCat) {
-      // Remover especialidades desta categoria
       setSelectedSpecialties((prev) => prev.filter((id) => !catSpecIds.includes(id)));
     } else {
-      // Adicionar especialidades padrão desta categoria (seleciona as 2 primeiras automaticamente)
-      const toAdd = catSpecIds.slice(0, 2);
+      const toAdd = catSpecIds.slice(0, 3);
       setSelectedSpecialties((prev) => Array.from(new Set([...prev, ...toAdd])));
     }
   }
 
-  // Salvar rascunho / progresso (retorna o ID salvo para uso interno)
+  function applyBioTemplate(text: string, index: number) {
+    setBio(text);
+    setCopiedBioIndex(index);
+    setTimeout(() => setCopiedBioIndex(null), 2500);
+  }
+
+  function addQuickNeighborhood(name: string) {
+    const current = neighborhoodsInput
+      .split(',')
+      .map((n) => n.trim())
+      .filter(Boolean);
+    if (!current.includes(name)) {
+      current.push(name);
+      setNeighborhoodsInput(current.join(', '));
+    }
+  }
+
   async function doSave(): Promise<string | null> {
     const neighborhoods = neighborhoodsInput
       .split(',')
@@ -225,10 +283,9 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
     return profileId ?? null;
   }
 
-  // Enviar link de confirmação de e-mail para o profissional
   async function handleSendConfirmationEmail() {
     if (!userEmail) {
-      setServerError('E-mail do usuário não identificado.');
+      setServerError('E-mail não identificado.');
       return;
     }
     setResendingEmail(true);
@@ -238,7 +295,7 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
       if ('error' in res) {
         setServerError(res.error);
       } else {
-        setResendEmailSuccess(res.message || 'Link de confirmação enviado para o seu e-mail!');
+        setResendEmailSuccess(res.message || 'Link enviado para o seu e-mail!');
       }
     } finally {
       setResendingEmail(false);
@@ -250,193 +307,206 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
     setServerSuccess('');
     startTransition(async () => {
       const id = await doSave();
-      if (id) setServerSuccess('Rascunho salvo com sucesso!');
+      if (id) setServerSuccess('✅ Dados salvos com sucesso!');
     });
   }
 
-  // Publicar: salva tudo e depois publica atomicamente
   function handleTogglePublish(targetState: boolean) {
     setServerError('');
     setServerSuccess('');
 
     startTransition(async () => {
       if (targetState) {
-        // Validação preventiva amigável no cliente antes de qualquer chamada ao servidor
         if (!avatarUrl) {
-          setServerError('Adicione uma foto de perfil ou logotipo (Etapa 2) antes de publicar.');
+          setServerError('Adicione uma foto de perfil ou logotipo na Etapa 2.');
           setCurrentStep(2);
           return;
         }
         if (!displayName || displayName.trim().length < 3) {
-          setServerError('Informe seu nome profissional ou comercial com pelo menos 3 caracteres (Etapa 2).');
+          setServerError('Informe seu nome profissional com pelo menos 3 letras na Etapa 2.');
           setCurrentStep(2);
           return;
         }
         if (!bio || bio.trim().length < 80) {
-          setServerError(`Sua apresentação profissional precisa de pelo menos 80 caracteres (você tem ${bio.trim().length}). Acesse a Etapa 2 para completar.`);
+          setServerError(`Sua apresentação precisa de pelo menos 80 caracteres (você tem ${bio.trim().length}). Você pode usar um dos modelos prontos na Etapa 2!`);
           setCurrentStep(2);
           return;
         }
         if (selectedSpecialties.length === 0) {
-          setServerError('Selecione pelo menos uma especialidade (Etapa 3).');
-          setCurrentStep(3);
+          setServerError('Selecione pelo menos um tipo de trabalho na Etapa 1.');
+          setCurrentStep(1);
           return;
         }
         if (!city || !state || state.length !== 2) {
-          setServerError('Informe sua cidade e estado de atendimento (Etapa 3).');
+          setServerError('Informe sua cidade e estado na Etapa 3.');
           setCurrentStep(3);
           return;
         }
         if (!neighborhoodsInput || neighborhoodsInput.trim().length === 0) {
-          setServerError('Informe ao menos um bairro ou região de atendimento (Etapa 3).');
+          setServerError('Informe os bairros ou cidades onde atende na Etapa 3.');
           setCurrentStep(3);
           return;
         }
         if (!whatsapp || whatsapp.trim().length < 10) {
-          setServerError('Informe um número de WhatsApp válido com DDD (Etapa 4).');
+          setServerError('Informe um WhatsApp válido com DDD na Etapa 4.');
           setCurrentStep(4);
-          return;
-        }
-        if (!isEmailConfirmed) {
-          setServerError('Confirme seu e-mail antes de publicar. Verifique sua caixa de entrada.');
           return;
         }
       }
 
-      // 1. Salvar todos os dados primeiro (garante que o banco está atualizado)
       const savedId = await doSave();
-      if (!savedId) return; // doSave já setou o erro
+      if (!savedId) return;
 
-      // 2. Publicar/despublicar com base no ID confirmado (passando avatarUrl atual para evitar perda por latência)
       const res = await togglePublishProfile(savedId, targetState, avatarUrl);
       if ('error' in res) {
-        // Erro real do servidor — mostrar de forma clara sem confundir o usuário
         setServerError(res.error);
       } else {
         setIsPublished(targetState);
         if (targetState) {
-          setIsEditMode(false); // Volta para modo visualização após publicar
-          setServerSuccess('🎉 Parabéns! Seu perfil foi publicado e já está visível na vitrine!');
+          setIsEditMode(false);
+          setServerSuccess('🎉 Parabéns! Seu perfil foi publicado e já está visível para os clientes de toda a região!');
         } else {
-          setServerSuccess('Perfil despublicado. Ele não está mais visível no catálogo.');
+          setServerSuccess('Perfil pausado como rascunho. Ele não está mais visível no catálogo.');
         }
       }
     });
   }
 
-  // ─── MODO VISUALIZAÇÃO: Perfil já existe ─────────────────────────────────────
+  // ─── MODO VISUALIZAÇÃO: PERFIL JÁ EXISTE ─────────────────────────────────────
   if (hasExistingProfile && !isEditMode) {
     return (
       <div className="space-y-6">
-        {/* Banner de status */}
-        <div className={`glass-panel rounded-2xl p-5 border flex items-center justify-between gap-4 ${isPublished
-            ? 'border-emerald-500/30 bg-emerald-500/5'
-            : 'border-amber-500/30 bg-amber-500/5'
-          }`}>
-          <div className="flex items-center gap-3">
-            {isPublished ? (
-              <CheckCheck className="w-6 h-6 text-emerald-400 flex-shrink-0" />
-            ) : (
-              <AlertCircle className="w-6 h-6 text-amber-400 flex-shrink-0" />
-            )}
+        {/* Banner de Status Superior */}
+        <div
+          className={`rounded-3xl p-6 border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xl ${
+            isPublished
+              ? 'border-emerald-500/40 bg-emerald-500/10'
+              : 'border-amber-500/40 bg-amber-500/10'
+          }`}
+        >
+          <div className="flex items-center gap-4">
+            <div
+              className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${
+                isPublished ? 'bg-emerald-500 text-white' : 'bg-amber-500 text-white'
+              }`}
+            >
+              {isPublished ? <CheckCheck className="w-6 h-6" /> : <AlertCircle className="w-6 h-6" />}
+            </div>
             <div>
-              <p className={`font-bold text-sm ${isPublished ? 'text-emerald-300' : 'text-amber-300'}`}>
-                {isPublished ? 'Seu perfil está publicado e visível na vitrine!' : 'Perfil salvo como rascunho — não está visível ao público ainda.'}
-              </p>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <h3 className={`text-xl font-black ${isPublished ? 'text-emerald-300' : 'text-amber-300'}`}>
+                {isPublished ? 'Seu Anúncio Está Ativo e Visível!' : 'Anúncio Salvo como Rascunho'}
+              </h3>
+              <p className="text-sm text-slate-200 mt-0.5">
                 {isPublished
-                  ? 'Clientes já podem te encontrar no catálogo de profissionais.'
-                  : 'Complete os campos e clique em "Publicar" para aparecer no catálogo.'}
+                  ? 'Clientes já podem encontrar seu perfil e falar direto no seu WhatsApp.'
+                  : 'Seu perfil ainda não aparece nas buscas. Clique em "Editar" para publicar.'}
               </p>
             </div>
           </div>
-          <div className="flex flex-col sm:flex-row gap-2 flex-shrink-0">
+
+          <div className="flex items-center gap-3 w-full sm:w-auto">
             {isPublished && profileSlug && (
               <a
                 href={`/profissionais/${profileSlug}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-500/15 text-sky-400 text-xs font-bold border border-sky-500/30 hover:bg-sky-500/25 transition"
+                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-sky-500/20 text-sky-300 text-sm font-extrabold border border-sky-500/40 hover:bg-sky-500/30 transition min-h-[48px]"
               >
-                <ExternalLink className="w-3.5 h-3.5" />
-                Ver Perfil Público
+                <ExternalLink className="w-4 h-4" />
+                <span>Ver Como Visitante</span>
               </a>
             )}
             <button
               type="button"
-              onClick={() => { setIsEditMode(true); setServerError(''); setServerSuccess(''); }}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-orange-500/15 text-orange-400 text-xs font-bold border border-orange-500/30 hover:bg-orange-500/25 transition"
+              onClick={() => {
+                setIsEditMode(true);
+                setServerError('');
+                setServerSuccess('');
+              }}
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 text-white text-sm font-black shadow-lg hover:brightness-110 transition min-h-[48px]"
             >
-              <Edit3 className="w-3.5 h-3.5" />
-              Editar Perfil
+              <Edit3 className="w-4 h-4" />
+              <span>Editar Meus Dados</span>
             </button>
           </div>
         </div>
 
+        {/* Alertas */}
         {serverError && (
-          <div role="alert" className="p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-sm flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+          <div className="p-5 rounded-2xl bg-red-500/15 border border-red-500/40 text-red-200 text-base font-medium flex items-center gap-3">
+            <AlertCircle className="w-6 h-6 text-red-400 shrink-0" />
             <p>{serverError}</p>
           </div>
         )}
         {serverSuccess && (
-          <div role="status" className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-sm flex items-start gap-3">
-            <CheckCircle2 className="w-5 h-5 flex-shrink-0 mt-0.5" />
+          <div className="p-5 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-200 text-base font-medium flex items-center gap-3">
+            <CheckCircle2 className="w-6 h-6 text-emerald-400 shrink-0" />
             <p>{serverSuccess}</p>
           </div>
         )}
 
-        {/* Resumo do perfil */}
-        <div className="glass-panel rounded-2xl p-6 border border-white/10 space-y-6">
+        {/* Resumo do Perfil Estilo Cartão Profissional */}
+        <div className="rounded-3xl p-6 sm:p-8 bg-[#101622]/95 border border-white/15 space-y-6 shadow-2xl">
           <div className="flex items-center justify-between border-b border-white/10 pb-4">
-            <h2 className="text-lg font-black text-white">Visualização do Cartão do Perfil</h2>
-            <span className={`px-2.5 py-1 rounded-full text-xs font-bold ${isPublished
-                ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                : 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
-              }`}>
-              {isPublished ? '● Publicado na vitrine' : '○ Rascunho privado'}
+            <h2 className="text-xl font-black text-white">Como seu anúncio aparece na Vitrine:</h2>
+            <span
+              className={`px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider ${
+                isPublished
+                  ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40'
+                  : 'bg-amber-500/20 text-amber-400 border border-amber-500/40'
+              }`}
+            >
+              {isPublished ? '● Publicado' : '○ Em Rascunho'}
             </span>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-5 rounded-2xl bg-black/30 border border-white/10">
-            <div className="w-20 h-20 rounded-2xl overflow-hidden bg-white/5 border border-white/20 flex-shrink-0 flex items-center justify-center shadow-lg">
+          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 p-6 rounded-2xl bg-black/40 border border-white/10">
+            <div className="relative w-28 h-28 rounded-2xl overflow-hidden bg-white/10 border-2 border-amber-500/40 shrink-0 shadow-xl">
               {avatarUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={avatarUrl} alt="Avatar" className="w-full h-full object-cover" />
               ) : (
-                <User className="w-10 h-10 text-slate-500" />
+                <div className="w-full h-full flex items-center justify-center text-amber-400 font-black text-3xl">
+                  {displayName.charAt(0) || 'P'}
+                </div>
               )}
             </div>
-            <div className="space-y-1">
-              <h3 className="font-black text-white text-xl">{displayName || 'Nome Profissional'}</h3>
-              <p className="text-xs text-orange-400 font-bold flex items-center gap-1.5">
-                <MapPin className="w-3.5 h-3.5" /> {city} • {state}
+
+            <div className="space-y-2 text-center sm:text-left flex-1">
+              <h3 className="text-2xl sm:text-3xl font-black text-white">{displayName || 'Nome Profissional'}</h3>
+              <p className="text-base text-amber-400 font-bold flex items-center justify-center sm:justify-start gap-1.5">
+                <MapPin className="w-5 h-5 shrink-0" />
+                <span>{city} • {state}</span>
               </p>
               {whatsapp && (
-                <p className="text-xs text-emerald-400 font-mono flex items-center gap-1.5 mt-1">
-                  <Globe className="w-3.5 h-3.5" /> WhatsApp: {whatsapp}
-                </p>
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500/20 text-emerald-300 font-bold text-sm border border-emerald-500/30">
+                  <Globe className="w-4 h-4 text-emerald-400" />
+                  <span>WhatsApp: {whatsapp}</span>
+                </div>
               )}
             </div>
           </div>
 
           {bio && (
-            <div className="p-5 rounded-2xl bg-black/30 border border-white/10 space-y-2">
-              <p className="text-xs font-bold text-orange-400/90 uppercase tracking-wider">Apresentação Profissional</p>
-              <p className="text-sm text-slate-200 leading-relaxed whitespace-pre-wrap break-all [overflow-wrap:anywhere]">
-                {bio}
-              </p>
+            <div className="p-6 rounded-2xl bg-black/30 border border-white/10 space-y-2">
+              <p className="text-xs font-black uppercase tracking-wider text-amber-400">Sua Apresentação (Bio)</p>
+              <p className="text-base text-slate-200 leading-relaxed whitespace-pre-wrap">{bio}</p>
             </div>
           )}
 
           {selectedSpecialties.length > 0 && (
-            <div className="p-5 rounded-2xl bg-black/30 border border-white/10 space-y-3">
-              <p className="text-xs font-bold text-orange-400/90 uppercase tracking-wider">Especialidades Atendidas ({selectedSpecialties.length})</p>
-              <div className="flex flex-wrap gap-2">
-                {CATEGORIES_CATALOG.flatMap(cat => cat.specialties)
-                  .filter(s => selectedSpecialties.includes(s.id))
-                  .map(s => (
-                    <span key={s.id} className="px-3 py-1 rounded-xl text-xs bg-orange-500/15 text-orange-300 border border-orange-500/30 font-medium">
+            <div className="p-6 rounded-2xl bg-black/30 border border-white/10 space-y-3">
+              <p className="text-xs font-black uppercase tracking-wider text-amber-400">
+                Especialidades Atendidas ({selectedSpecialties.length})
+              </p>
+              <div className="flex flex-wrap gap-2.5">
+                {CATEGORIES_CATALOG.flatMap((cat) => cat.specialties)
+                  .filter((s) => selectedSpecialties.includes(s.id))
+                  .map((s) => (
+                    <span
+                      key={s.id}
+                      className="px-4 py-2 rounded-xl text-sm bg-amber-500/15 text-amber-200 border border-amber-500/30 font-bold"
+                    >
                       ✓ {s.name}
                     </span>
                   ))}
@@ -444,21 +514,39 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
             </div>
           )}
 
-          {neighborhoodsInput && (
-            <div className="p-5 rounded-2xl bg-black/30 border border-white/10 space-y-2">
-              <p className="text-xs font-bold text-orange-400/90 uppercase tracking-wider">Regiões e Bairros de Atendimento</p>
-              <p className="text-sm text-slate-300 font-medium">{neighborhoodsInput}</p>
+          {/* Atalho para adicionar fotos reais */}
+          <div className="p-6 rounded-2xl bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-transparent border border-amber-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5">
+              <div className="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 shrink-0">
+                <Camera className="w-6 h-6" />
+              </div>
+              <div>
+                <h4 className="font-extrabold text-white text-base">Fotos de Apresentação</h4>
+                <p className="text-sm text-slate-300">
+                  Envie fotos reais dos seus serviços para os clientes verem a qualidade do seu trabalho.
+                </p>
+              </div>
             </div>
-          )}
+            <Link
+              href="/painel/fotos"
+              className="px-5 py-3 rounded-2xl bg-amber-500 text-black font-black text-sm hover:bg-amber-400 transition shrink-0 min-h-[46px] flex items-center"
+            >
+              Gerenciar Fotos
+            </Link>
+          </div>
         </div>
 
-        {/* Ações de despublicar e exclusão */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+        {/* Rodapé de Ações */}
+        <div className="flex flex-wrap items-center justify-between gap-4 pt-4">
           <button
             type="button"
             disabled={isPending}
             onClick={() => {
-              if (window.confirm('Tem certeza que deseja excluir seu anúncio definitivamente? Todos os dados, fotos e visualizações serão removidos.')) {
+              if (
+                window.confirm(
+                  'Tem certeza que deseja excluir seu anúncio definitivamente? Todos os dados, fotos e acessos serão removidos.'
+                )
+              ) {
                 startTransition(async () => {
                   const res = await deleteOwnProfile();
                   if (res.success) {
@@ -469,9 +557,9 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
                 });
               }
             }}
-            className="px-4 py-2.5 rounded-xl bg-red-600/15 text-red-400 border border-red-500/30 text-xs sm:text-sm font-bold hover:bg-red-600/25 transition disabled:opacity-60"
+            className="px-5 py-3 rounded-2xl bg-red-600/15 text-red-400 border border-red-500/30 text-sm font-bold hover:bg-red-600/25 transition min-h-[48px]"
           >
-            {isPending ? 'Processando...' : 'Excluir Anúncio Definitivamente'}
+            {isPending ? 'Processando...' : 'Excluir Meu Anúncio'}
           </button>
 
           {isPublished && (
@@ -479,9 +567,9 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
               type="button"
               disabled={isPending}
               onClick={() => handleTogglePublish(false)}
-              className="px-5 py-2.5 rounded-xl bg-amber-600/20 text-amber-400 border border-amber-500/30 text-xs sm:text-sm font-bold hover:bg-amber-600/30 transition disabled:opacity-60"
+              className="px-6 py-3 rounded-2xl bg-amber-600/20 text-amber-300 border border-amber-500/30 text-sm font-bold hover:bg-amber-600/30 transition min-h-[48px]"
             >
-              {isPending ? 'Atualizando...' : 'Despublicar Perfil'}
+              {isPending ? 'Atualizando...' : 'Pausar Anúncio (Despublicar)'}
             </button>
           )}
         </div>
@@ -489,104 +577,102 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
     );
   }
 
-  // ─── MODO EDIÇÃO / WIZARD ────────────────────────────────────────────────────
+  // ─── MODO EDIÇÃO / WIZARD GUIADO EM 5 ETAPAS ─────────────────────────────────
   return (
     <div className="space-y-8">
-      {/* Barra de Progresso Superior */}
-      <div className="glass-panel rounded-2xl p-6 border border-white/10">
-        {/* Botão de voltar ao resumo se já tem perfil */}
+      {/* Stepper Superior Intuitivo com Números Grandes */}
+      <div className="rounded-3xl p-6 sm:p-8 bg-[#101622]/95 border border-white/15 shadow-xl">
         {hasExistingProfile && (
           <button
             type="button"
-            onClick={() => { setIsEditMode(false); setServerError(''); setServerSuccess(''); }}
-            className="mb-4 flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition"
+            onClick={() => {
+              setIsEditMode(false);
+              setServerError('');
+              setServerSuccess('');
+            }}
+            className="mb-5 inline-flex items-center gap-2 text-sm text-slate-300 hover:text-white transition font-semibold"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            Voltar ao resumo do perfil
+            <ArrowLeft className="w-4 h-4" />
+            <span>Voltar ao resumo do perfil</span>
           </button>
         )}
 
-        <div className="flex items-center justify-between gap-2 overflow-x-auto pb-2 sm:pb-0">
+        <div className="flex items-center justify-between gap-2 overflow-x-auto pb-2 scrollbar-none">
           {steps.map((st) => {
             const Icon = st.icon;
             const isActive = currentStep === st.number;
-
-            // Determinar se a etapa está genuinamente preenchida/concluída
-            let isDone = false;
-            if (st.number === 1) {
-              isDone = selectedSpecialties.length >= 1;
-            } else if (st.number === 2) {
-              isDone = !!avatarUrl && displayName.trim().length >= 3 && bio.trim().length >= 80;
-            } else if (st.number === 3) {
-              isDone = selectedSpecialties.length >= 1 && city.trim().length >= 2 && state.trim().length === 2 && neighborhoodsInput.trim().length > 0;
-            } else if (st.number === 4) {
-              isDone = whatsapp.trim().length >= 10 && isEmailConfirmed;
-            }
+            const isPassed = currentStep > st.number;
 
             return (
               <button
                 key={st.number}
                 type="button"
                 onClick={() => setCurrentStep(st.number)}
-                className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-bold transition whitespace-nowrap ${isActive
-                    ? 'bg-orange-500/20 text-orange-400 border border-orange-500/40'
-                    : isDone
-                      ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                      : 'text-slate-400 hover:text-white hover:bg-white/5'
-                  }`}
+                className={`flex items-center gap-3 px-4 py-3 rounded-2xl transition whitespace-nowrap min-h-[50px] ${
+                  isActive
+                    ? 'bg-amber-500/25 border-2 border-amber-500 text-white shadow-lg shadow-amber-500/20'
+                    : isPassed
+                    ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-300'
+                    : 'bg-white/5 border border-white/10 text-slate-400 hover:text-white'
+                }`}
               >
                 <div
-                  className={`w-6 h-6 rounded-lg flex items-center justify-center text-xs font-black ${isActive
-                      ? 'bg-orange-500 text-white'
-                      : isDone
-                        ? 'bg-emerald-500 text-white'
-                        : 'bg-white/10 text-slate-400'
-                    }`}
+                  className={`w-8 h-8 rounded-xl flex items-center justify-center text-sm font-black ${
+                    isActive
+                      ? 'bg-amber-500 text-black'
+                      : isPassed
+                      ? 'bg-emerald-500 text-white'
+                      : 'bg-white/10 text-slate-300'
+                  }`}
                 >
-                  {isDone ? '✓' : <Icon className="w-3.5 h-3.5" />}
+                  {isPassed ? '✓' : st.number}
                 </div>
-                <span>{st.title}</span>
+                <div className="text-left">
+                  <span className="block text-xs uppercase tracking-wider opacity-70">
+                    Etapa {st.number}
+                  </span>
+                  <span className="block text-sm font-extrabold">{st.title}</span>
+                </div>
               </button>
             );
           })}
         </div>
 
-        {/* Linha indicadora de porcentagem */}
-        <div className="w-full bg-white/5 h-2 rounded-full mt-4 overflow-hidden">
+        {/* Barra de Progresso Visual */}
+        <div className="w-full bg-white/10 h-2.5 rounded-full mt-6 overflow-hidden">
           <div
-            className="h-full bg-gradient-to-r from-orange-500 to-amber-400 transition-all duration-300"
-            style={{ width: `${(currentStep / 4) * 100}%` }}
+            className="h-full bg-gradient-to-r from-amber-500 via-orange-500 to-amber-400 transition-all duration-300 rounded-full"
+            style={{ width: `${(currentStep / 5) * 100}%` }}
           />
         </div>
       </div>
 
-      {/* Alertas globais de erro ou sucesso */}
+      {/* Alertas */}
       {serverError && (
-        <div role="alert" className="p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-sm flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+        <div className="p-5 rounded-2xl bg-red-500/15 border border-red-500/40 text-red-200 text-base font-semibold flex items-center gap-3">
+          <AlertCircle className="w-6 h-6 text-red-400 shrink-0" />
           <p>{serverError}</p>
         </div>
       )}
-
       {serverSuccess && (
-        <div role="status" className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-sm flex items-start gap-3">
-          <CheckCircle2 className="w-5 h-5 flex-shrink-0 mt-0.5" />
+        <div className="p-5 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-200 text-base font-semibold flex items-center gap-3">
+          <CheckCircle2 className="w-6 h-6 text-emerald-400 shrink-0" />
           <p>{serverSuccess}</p>
         </div>
       )}
 
-      {/* ETAPA 1: Tipo de Atuação (Categorias do Catálogo) */}
+      {/* ETAPA 1: O QUE VOCÊ FAZ? */}
       {currentStep === 1 && (
-        <div className="glass-panel rounded-2xl p-6 sm:p-8 border border-white/10 space-y-6">
+        <div className="rounded-3xl p-6 sm:p-10 bg-[#101622]/95 border border-white/15 space-y-8 shadow-2xl">
           <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="text-xs px-2 py-0.5 rounded bg-orange-500/20 text-orange-400 font-bold">Obrigatório</span>
-              <span className="text-xs px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 font-bold">Público no perfil</span>
-            </div>
-            <h2 className="text-xl font-black text-white">Qual é o seu tipo de atuação principal?</h2>
-            <p className="text-xs text-slate-400 mt-1 flex items-center gap-1.5">
-              <HelpCircle className="w-3.5 h-3.5" />
-              <strong>Por que pedimos isso?</strong> Os clientes filtram diretamente por tipo de profissional no catálogo de Jundiaí e região.
+            <span className="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30">
+              Passo 1 de 5 • Obrigatório
+            </span>
+            <h2 className="text-2xl sm:text-4xl font-black text-white mt-3">
+              Qual é a sua profissão ou serviço principal?
+            </h2>
+            <p className="text-base text-slate-300 mt-2 leading-relaxed">
+              Clique nos cards abaixo para selecionar o que você faz. Se você faz mais de uma coisa (ex: montagem e marcenaria), pode marcar várias!
             </p>
           </div>
 
@@ -608,102 +694,100 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
                       selectCategory(cat.id);
                     }
                   }}
-                  className={`glass-card rounded-xl p-5 border cursor-pointer transition-all duration-200 space-y-3 text-left outline-none ${isSelected
-                      ? 'border-orange-500 bg-orange-500/10 shadow-[0_0_20px_rgba(249,115,22,0.25)] ring-1 ring-orange-500'
-                      : 'border-white/10 hover:border-white/30 hover:bg-white/5'
-                    }`}
+                  className={`p-6 rounded-3xl border-2 cursor-pointer transition-all duration-200 text-left space-y-3 ${
+                    isSelected
+                      ? 'border-amber-500 bg-amber-500/15 shadow-[0_0_30px_rgba(245,158,11,0.25)] ring-2 ring-amber-500/40'
+                      : 'border-white/10 hover:border-white/30 bg-white/[0.03] hover:bg-white/[0.06]'
+                  }`}
                 >
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <div className={`w-5 h-5 rounded-md flex items-center justify-center text-xs font-black transition ${isSelected ? 'bg-orange-500 text-white' : 'bg-white/10 text-transparent border border-white/20'
-                        }`}>
+                    <div className="flex items-center gap-3">
+                      <div
+                        className={`w-7 h-7 rounded-xl flex items-center justify-center font-black text-sm ${
+                          isSelected ? 'bg-amber-500 text-black' : 'bg-white/10 text-transparent border border-white/20'
+                        }`}
+                      >
                         ✓
                       </div>
-                      <h3 className="font-bold text-white text-base">{cat.name}</h3>
+                      <h3 className="font-black text-white text-lg sm:text-xl">{cat.name}</h3>
                     </div>
-                    <span className={`text-xs font-mono px-2 py-0.5 rounded-full ${isSelected ? 'bg-orange-500/20 text-orange-300 font-bold' : 'text-slate-400 bg-white/5'
-                      }`}>
-                      {isSelected ? `${selectedCount} selecionada(s)` : `${cat.specialties.length} especialidades`}
-                    </span>
+                    {isSelected && (
+                      <span className="px-3 py-1 rounded-xl bg-amber-500/30 text-amber-200 text-xs font-black">
+                        {selectedCount} selecionada(s)
+                      </span>
+                    )}
                   </div>
-                  <p className="text-xs text-slate-300 leading-relaxed">{cat.description}</p>
-                  <p className="text-xs text-orange-400 font-medium">
-                    {cat.specialties.map((s) => s.name).slice(0, 3).join(', ')}...
-                  </p>
+                  <p className="text-sm text-slate-300 leading-relaxed">{cat.description}</p>
                 </div>
               );
             })}
           </div>
 
-          <div className="flex items-center justify-between pt-4 border-t border-white/10">
-            <p className="text-xs text-slate-400">
+          <div className="flex items-center justify-between pt-6 border-t border-white/10">
+            <p className="text-sm font-semibold text-slate-400">
               {selectedSpecialties.length > 0 ? (
-                <span className="text-emerald-400 font-semibold">
-                  ✓ Atuação selecionada ({selectedSpecialties.length} especialidade{selectedSpecialties.length > 1 ? 's' : ''}). Você pode ajustar detalhes na Etapa 3.
+                <span className="text-emerald-400">
+                  ✓ {selectedSpecialties.length} especialidade(s) marcada(s)
                 </span>
               ) : (
-                <span>Clique em um ou mais tipos de atuação acima para selecionar.</span>
+                'Selecione pelo menos uma opção acima'
               )}
             </p>
             <button
               type="button"
               onClick={() => {
                 if (selectedSpecialties.length === 0) {
-                  // Se não escolheu nenhum, seleciona a primeira como padrão para ajudar
                   selectCategory(CATEGORIES_CATALOG[0].id);
                 }
                 setCurrentStep(2);
               }}
-              className="btn-neon px-6 py-3 text-sm flex items-center gap-2 whitespace-nowrap"
+              className="px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 text-white font-black text-base shadow-lg hover:brightness-110 transition flex items-center gap-2 min-h-[52px]"
             >
-              Próximo: Identidade Pública
-              <ArrowRight className="w-4 h-4" />
+              <span>Avançar para Foto e Nome</span>
+              <ArrowRight className="w-5 h-5" />
             </button>
           </div>
         </div>
       )}
 
-      {/* ETAPA 2: Identidade Pública (Foto, Nome e Bio) */}
+      {/* ETAPA 2: SUA FOTO E NOME */}
       {currentStep === 2 && (
-        <div className="glass-panel rounded-2xl p-6 sm:p-8 border border-white/10 space-y-6">
+        <div className="rounded-3xl p-6 sm:p-10 bg-[#101622]/95 border border-white/15 space-y-8 shadow-2xl">
           <div>
-            <h2 className="text-xl font-black text-white">Sua Identidade Pública</h2>
-            <p className="text-xs text-slate-400 mt-1">
-              Como seu nome e sua apresentação aparecerão para quem procura os serviços.
+            <span className="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30">
+              Passo 2 de 5 • Identidade
+            </span>
+            <h2 className="text-2xl sm:text-4xl font-black text-white mt-3">
+              Sua Foto e Nome Profissional
+            </h2>
+            <p className="text-base text-slate-300 mt-2 leading-relaxed">
+              Perfis com foto clara ou logotipo da sua marcenaria passam muito mais confiança para o cliente fechar serviço com você.
             </p>
           </div>
 
-          {/* Upload de Foto / Avatar */}
-          <div className="flex flex-col sm:flex-row items-center gap-6 p-4 rounded-xl bg-black/20 border border-white/10">
-            <div className="relative w-24 h-24 rounded-2xl overflow-hidden bg-white/5 border border-white/20 flex items-center justify-center flex-shrink-0">
+          {/* Upload de Foto */}
+          <div className="flex flex-col sm:flex-row items-center gap-6 p-6 rounded-3xl bg-black/40 border border-white/15">
+            <div className="relative w-32 h-32 rounded-3xl overflow-hidden bg-white/10 border-2 border-amber-500/40 flex items-center justify-center shrink-0 shadow-xl">
               {avatarUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={avatarUrl}
-                  alt="Avatar"
-                  className="w-full h-full object-cover"
-                />
+                <img src={avatarUrl} alt="Avatar" className="w-full h-full object-cover" />
               ) : (
-                <User className="w-10 h-10 text-slate-500" />
+                <User className="w-14 h-14 text-slate-500" />
               )}
               {uploadingAvatar && (
-                <div className="absolute inset-0 bg-black/70 flex items-center justify-center">
-                  <Loader2 className="w-6 h-6 text-orange-400 animate-spin" />
+                <div className="absolute inset-0 bg-black/80 flex items-center justify-center">
+                  <Loader2 className="w-8 h-8 text-amber-400 animate-spin" />
                 </div>
               )}
             </div>
 
-            <div className="space-y-2 text-center sm:text-left flex-1">
-              <div className="flex items-center gap-2 justify-center sm:justify-start">
-                <span className="text-xs px-2 py-0.5 rounded bg-orange-500/20 text-orange-400 font-bold">Obrigatório</span>
-                <span className="text-xs px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 font-bold">Público</span>
-              </div>
+            <div className="space-y-3 text-center sm:text-left flex-1">
               <label
                 htmlFor="avatar-upload"
-                className="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-orange-500/20 hover:bg-orange-500/30 text-orange-200 text-xs font-bold transition border border-orange-500/30 hover:border-orange-500/50 shadow-sm"
+                className="cursor-pointer inline-flex items-center gap-3 px-6 py-4 rounded-2xl bg-amber-500 hover:bg-amber-400 text-black font-black text-base transition shadow-md min-h-[50px]"
               >
-                <Camera className="w-4 h-4 text-orange-400" />
-                {avatarUrl ? 'Trocar ou reajustar foto' : 'Enviar foto de perfil ou logotipo'}
+                <Camera className="w-5 h-5" />
+                <span>{avatarUrl ? 'Trocar Minha Foto' : 'Tirar Foto ou Escolher da Galeria'}</span>
               </label>
               <input
                 id="avatar-upload"
@@ -713,262 +797,261 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
                 disabled={uploadingAvatar}
                 className="hidden"
               />
-              <div className="text-xs text-slate-400 space-y-0.5">
-                <p>
-                  <strong className="text-slate-300">Foto obrigatória para publicação.</strong> Formatos: JPG, PNG ou WebP.
-                </p>
-                <p className="text-[11px] text-slate-400">
-                  Você poderá recortar, arrastar, dar zoom e girar antes de salvar.
-                </p>
-              </div>
+              <p className="text-sm text-slate-300">
+                Pode ser sua foto segurando ferramentas ou o logo da sua empresa. Você poderá cortar e ajustar antes de salvar!
+              </p>
             </div>
           </div>
 
           {/* Nome Profissional */}
           <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <label htmlFor="displayName" className="block text-sm font-bold text-slate-200">
-                Nome Profissional ou Comercial
-              </label>
-              <div className="flex gap-2">
-                <span className="text-xs px-2 py-0.5 rounded bg-orange-500/20 text-orange-400 font-bold">Obrigatório</span>
-                <span className="text-xs px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 font-bold">Público</span>
-              </div>
-            </div>
+            <label htmlFor="displayName" className="block text-base sm:text-lg font-black text-white">
+              Nome do Profissional ou da Marcenaria <span className="text-amber-400">*</span>
+            </label>
             <input
               id="displayName"
               type="text"
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
-              placeholder="Ex: Carlos Silva • Montador ou Marcenaria Oliveira"
-              className="w-full bg-black/30 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-orange-500/50"
+              placeholder="Ex: Carlos Montador de Móveis ou Marcenaria Silva"
+              className="w-full bg-black/40 border-2 border-white/20 rounded-2xl px-5 py-4 text-white text-base sm:text-lg placeholder-slate-400 focus:outline-none focus:border-amber-500 min-h-[54px]"
             />
-            <p className="text-xs text-slate-400 flex items-center gap-1">
-              <HelpCircle className="w-3.5 h-3.5" />
-              <strong>Por que pedimos?</strong> É o nome de destaque exibido nos cartões e na URL amigável do seu perfil.
+            <p className="text-xs sm:text-sm text-slate-400">
+              Como você quer ser chamado pelos clientes nos orçamentos.
             </p>
           </div>
 
-          {/* Descrição / Bio */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <label htmlFor="bio" className="block text-sm font-bold text-slate-200">
-                Apresentação Profissional (Bio)
+          {/* Bio com Modelos Prontos de 1 Clique */}
+          <div className="space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <label htmlFor="bio" className="block text-base sm:text-lg font-black text-white">
+                Sua Apresentação (Bio) <span className="text-amber-400">*</span>
               </label>
-              <div className="flex gap-2">
-                <span className="text-xs px-2 py-0.5 rounded bg-orange-500/20 text-orange-400 font-bold">Obrigatório</span>
-                <span className="text-xs px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 font-bold">Público</span>
+              <span className={`text-sm font-bold ${bio.length >= 80 ? 'text-emerald-400' : 'text-amber-400'}`}>
+                {bio.length >= 80
+                  ? '✅ Tamanho ideal atingido!'
+                  : `Mínimo de 80 letras (faltam ${Math.max(0, 80 - bio.length)})`}
+              </span>
+            </div>
+
+            {/* Caixa com Modelos Prontos */}
+            <div className="p-4 sm:p-5 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-3">
+              <div className="flex items-center gap-2 text-amber-300 font-extrabold text-sm">
+                <Sparkles className="w-4 h-4 shrink-0 text-amber-400" />
+                <span>Sem ideia do que escrever? Clique em um modelo abaixo para preencher na hora:</span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                {BIO_TEMPLATES.map((tmpl, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => applyBioTemplate(tmpl.text, idx)}
+                    className="p-3 rounded-xl bg-white/5 hover:bg-amber-500/20 border border-white/10 hover:border-amber-500/40 text-left transition flex flex-col justify-between gap-2"
+                  >
+                    <span className="text-xs font-black text-white">{tmpl.title}</span>
+                    <span className="text-[11px] text-amber-300 font-bold flex items-center gap-1">
+                      {copiedBioIndex === idx ? (
+                        <>
+                          <Check className="w-3.5 h-3.5 text-emerald-400" />
+                          <span className="text-emerald-400">Modelo Aplicado!</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3.5 h-3.5" />
+                          <span>Usar este texto</span>
+                        </>
+                      )}
+                    </span>
+                  </button>
+                ))}
               </div>
             </div>
+
             <textarea
               id="bio"
               rows={4}
               value={bio}
               onChange={(e) => setBio(e.target.value)}
-              placeholder="Ex: Atuo há mais de 6 anos com montagem e desmontagem de móveis modulados, planejados e convencionais em Jundiaí e região. Possuo ferramentas próprias completas, prezando por pontualidade, organização e fino acabamento."
-              className="w-full bg-black/30 border border-white/20 rounded-xl p-4 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-orange-500/50 resize-none text-sm leading-relaxed"
+              placeholder="Fale um pouco sobre sua experiência, cuidados e se tem ferramentas próprias..."
+              className="w-full bg-black/40 border-2 border-white/20 rounded-2xl p-5 text-white text-base leading-relaxed placeholder-slate-400 focus:outline-none focus:border-amber-500 resize-none min-h-[120px]"
             />
-            <div className="flex justify-between items-center text-xs">
-              <span className={`font-medium ${bio.length >= 80 ? 'text-emerald-400' : 'text-amber-400'}`}>
-                {bio.length >= 80
-                  ? '✓ Tamanho ideal atingido'
-                  : `Mínimo de 80 caracteres para publicar (faltam ${Math.max(0, 80 - bio.length)})`}
-              </span>
-              <span className="text-slate-400">{bio.length}/800</span>
-            </div>
           </div>
 
-          <div className="flex justify-between pt-4 border-t border-white/10">
+          <div className="flex items-center justify-between pt-6 border-t border-white/10">
             <button
               type="button"
               onClick={() => setCurrentStep(1)}
-              className="px-5 py-2.5 rounded-xl border border-white/20 text-slate-300 text-sm font-semibold hover:bg-white/5 flex items-center gap-2"
+              className="px-6 py-4 rounded-2xl border border-white/20 text-slate-300 text-base font-bold hover:bg-white/10 flex items-center gap-2 min-h-[52px]"
             >
-              <ArrowLeft className="w-4 h-4" />
-              Voltar
+              <ArrowLeft className="w-5 h-5" />
+              <span>Voltar</span>
             </button>
             <button
               type="button"
               onClick={() => {
-                startTransition(async () => { await doSave(); setCurrentStep(3); });
+                startTransition(async () => {
+                  await doSave();
+                  setCurrentStep(3);
+                });
               }}
-              className="btn-neon px-6 py-3 text-sm flex items-center gap-2"
+              className="px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 text-white font-black text-base shadow-lg hover:brightness-110 transition flex items-center gap-2 min-h-[52px]"
             >
-              {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-              Próximo: Especialidades & Região
-              <ArrowRight className="w-4 h-4" />
+              {isPending && <Loader2 className="w-5 h-5 animate-spin" />}
+              <span>Avançar para Onde Atende</span>
+              <ArrowRight className="w-5 h-5" />
             </button>
           </div>
         </div>
       )}
 
-      {/* ETAPA 3: Especialidades e Região de Atendimento */}
+      {/* ETAPA 3: ONDE VOCÊ ATENDE? */}
       {currentStep === 3 && (
-        <div className="glass-panel rounded-2xl p-6 sm:p-8 border border-white/10 space-y-6">
+        <div className="rounded-3xl p-6 sm:p-10 bg-[#101622]/95 border border-white/15 space-y-8 shadow-2xl">
           <div>
-            <h2 className="text-xl font-black text-white">Especialidades e Área de Atendimento</h2>
-            <p className="text-xs text-slate-400 mt-1">
-              Marque exatamente o que você faz e onde você atende.
+            <span className="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30">
+              Passo 3 de 5 • Região
+            </span>
+            <h2 className="text-2xl sm:text-4xl font-black text-white mt-3">
+              Onde você presta serviços?
+            </h2>
+            <p className="text-base text-slate-300 mt-2 leading-relaxed">
+              Informe a sua cidade base e os bairros ou cidades vizinhas onde você vai fazer orçamentos e atendimentos.
             </p>
           </div>
 
-          {/* Seleção de Especialidades */}
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <label className="block text-sm font-bold text-slate-200">
-                Selecione suas especialidades
-              </label>
-              <div className="flex gap-2">
-                <span className="text-xs px-2 py-0.5 rounded bg-orange-500/20 text-orange-400 font-bold">Obrigatório</span>
-                <span className="text-xs px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 font-bold">Público</span>
-              </div>
-            </div>
-
-            {selectedSpecialties.length > 0 && (
-              <p className="text-xs text-emerald-400 font-medium">
-                ✓ {selectedSpecialties.length} especialidade{selectedSpecialties.length > 1 ? 's' : ''} selecionada{selectedSpecialties.length > 1 ? 's' : ''}
-              </p>
-            )}
-
-            <div className="space-y-4 max-h-72 overflow-y-auto pr-2">
-              {CATEGORIES_CATALOG.map((cat) => (
-                <div key={cat.id} className="space-y-2">
-                  <p className="text-xs font-black uppercase tracking-wider text-orange-400">
-                    {cat.name}
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {cat.specialties.map((spec) => {
-                      const selected = selectedSpecialties.includes(spec.id);
-                      return (
-                        <button
-                          key={spec.id}
-                          type="button"
-                          onClick={() => toggleSpecialty(spec.id)}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${selected
-                              ? 'bg-orange-500 text-white shadow-md shadow-orange-500/30'
-                              : 'bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10'
-                            }`}
-                        >
-                          {selected ? '✓ ' : '+ '}
-                          {spec.name}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
+          {/* Seleção Rápida de Cidades do Polo */}
+          <div className="space-y-3">
+            <label className="block text-base sm:text-lg font-black text-white">
+              Sua Cidade Base (Toque para escolher rápido):
+            </label>
+            <div className="flex flex-wrap gap-2.5">
+              {QUICK_CITIES.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => setCity(c)}
+                  className={`px-4 py-2.5 rounded-2xl text-sm font-bold transition min-h-[44px] ${
+                    city.toLowerCase() === c.toLowerCase()
+                      ? 'bg-amber-500 text-black shadow-md'
+                      : 'bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10'
+                  }`}
+                >
+                  {city.toLowerCase() === c.toLowerCase() ? '✓ ' : ''}
+                  {c}
+                </button>
               ))}
             </div>
-            <p className="text-xs text-slate-400 flex items-center gap-1">
-              <HelpCircle className="w-3.5 h-3.5" />
-              <strong>Por que pedimos?</strong> Permite que o cliente encontre você quando buscar por itens específicos (ex: móveis modulados, cozinhas sob medida).
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+              <div className="sm:col-span-2 space-y-2">
+                <label htmlFor="city" className="block text-sm font-bold text-slate-300">
+                  Nome da Cidade:
+                </label>
+                <input
+                  id="city"
+                  type="text"
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  className="w-full bg-black/40 border-2 border-white/20 rounded-2xl px-5 py-3.5 text-white text-base min-h-[50px]"
+                />
+              </div>
+              <div className="space-y-2">
+                <label htmlFor="state" className="block text-sm font-bold text-slate-300">
+                  Estado (UF):
+                </label>
+                <input
+                  id="state"
+                  type="text"
+                  maxLength={2}
+                  value={state}
+                  onChange={(e) => setState(e.target.value.toUpperCase())}
+                  className="w-full bg-black/40 border-2 border-white/20 rounded-2xl px-5 py-3.5 text-white text-base uppercase min-h-[50px]"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Bairros e Regiões Atendidas */}
+          <div className="space-y-3">
+            <label htmlFor="neighborhoods" className="block text-base sm:text-lg font-black text-white">
+              Bairros e Cidades Vizinhas que você atende:
+            </label>
+            <p className="text-xs text-slate-400">
+              Toque nos botões para adicionar rapidamente:
             </p>
-          </div>
-
-          {/* Região: Cidade e Estado */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="sm:col-span-2 space-y-2">
-              <div className="flex items-center justify-between">
-                <label htmlFor="city" className="block text-sm font-bold text-slate-200">
-                  Cidade Base
-                </label>
-                <span className="text-xs px-2 py-0.5 rounded bg-orange-500/20 text-orange-400 font-bold">Obrigatório</span>
-              </div>
-              <input
-                id="city"
-                type="text"
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                placeholder="Jundiaí"
-                className="w-full bg-black/30 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-orange-500/50"
-              />
+            <div className="flex flex-wrap gap-2">
+              {QUICK_NEIGHBORHOODS.map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  onClick={() => addQuickNeighborhood(n)}
+                  className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-amber-500/20 text-slate-300 hover:text-amber-300 border border-white/10 text-xs font-bold transition"
+                >
+                  + {n}
+                </button>
+              ))}
             </div>
 
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <label htmlFor="state" className="block text-sm font-bold text-slate-200">
-                  UF (Estado)
-                </label>
-                <span className="text-xs px-2 py-0.5 rounded bg-orange-500/20 text-orange-400 font-bold">Obrigatório</span>
-              </div>
-              <input
-                id="state"
-                type="text"
-                maxLength={2}
-                value={state}
-                onChange={(e) => setState(e.target.value.toUpperCase())}
-                placeholder="SP"
-                className="w-full bg-black/30 border border-white/20 rounded-xl px-4 py-3 text-white uppercase placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-orange-500/50"
-              />
-            </div>
-          </div>
-
-          {/* Bairros atendidos */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <label htmlFor="neighborhoods" className="block text-sm font-bold text-slate-200">
-                Bairros e Cidades Vizinhas Atendidas
-              </label>
-              <span className="text-xs px-2 py-0.5 rounded bg-orange-500/20 text-orange-400 font-bold">Obrigatório</span>
-            </div>
             <input
               id="neighborhoods"
               type="text"
               value={neighborhoodsInput}
               onChange={(e) => setNeighborhoodsInput(e.target.value)}
-              placeholder="Ex: Centro, Vila Arens, Eloy Chaves, Itupeva, Várzea Paulista..."
-              className="w-full bg-black/30 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-orange-500/50"
+              placeholder="Ex: Centro, Vila Arens, Eloy Chaves, Retiro, Itupeva..."
+              className="w-full bg-black/40 border-2 border-white/20 rounded-2xl px-5 py-4 text-white text-base placeholder-slate-400 min-h-[52px]"
             />
-            <p className="text-xs text-amber-400 font-medium flex items-center gap-1.5">
-              <Lock className="w-3.5 h-3.5" />
-              <strong>Privacidade garantida:</strong> Informe apenas os bairros ou cidades onde você presta serviços (nunca seu endereço residencial).
-            </p>
           </div>
 
-          <div className="flex justify-between pt-4 border-t border-white/10">
+          <div className="flex items-center justify-between pt-6 border-t border-white/10">
             <button
               type="button"
               onClick={() => setCurrentStep(2)}
-              className="px-5 py-2.5 rounded-xl border border-white/20 text-slate-300 text-sm font-semibold hover:bg-white/5 flex items-center gap-2"
+              className="px-6 py-4 rounded-2xl border border-white/20 text-slate-300 text-base font-bold hover:bg-white/10 flex items-center gap-2 min-h-[52px]"
             >
-              <ArrowLeft className="w-4 h-4" />
-              Voltar
+              <ArrowLeft className="w-5 h-5" />
+              <span>Voltar</span>
             </button>
             <button
               type="button"
               onClick={() => {
-                startTransition(async () => { await doSave(); setCurrentStep(4); });
+                startTransition(async () => {
+                  await doSave();
+                  setCurrentStep(4);
+                });
               }}
-              className="btn-neon px-6 py-3 text-sm flex items-center gap-2"
+              className="px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 text-white font-black text-base shadow-lg hover:brightness-110 transition flex items-center gap-2 min-h-[52px]"
             >
-              {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-              Próximo: Contatos & Publicação
-              <ArrowRight className="w-4 h-4" />
+              {isPending && <Loader2 className="w-5 h-5 animate-spin" />}
+              <span>Avançar para WhatsApp</span>
+              <ArrowRight className="w-5 h-5" />
             </button>
           </div>
         </div>
       )}
 
-      {/* ETAPA 4: Contatos e Controle de Publicação */}
+      {/* ETAPA 4: SEU WHATSAPP */}
       {currentStep === 4 && (
-        <div className="glass-panel rounded-2xl p-6 sm:p-8 border border-white/10 space-y-6">
+        <div className="rounded-3xl p-6 sm:p-10 bg-[#101622]/95 border border-white/15 space-y-8 shadow-2xl">
           <div>
-            <h2 className="text-xl font-black text-white">Contatos e Publicação</h2>
-            <p className="text-xs text-slate-400 mt-1">
-              Configure seu contato e publique seu perfil na vitrine.
+            <span className="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30">
+              Passo 4 de 5 • Contato Direto
+            </span>
+            <h2 className="text-2xl sm:text-4xl font-black text-white mt-3">
+              Qual é o seu WhatsApp para orçamentos?
+            </h2>
+            <p className="text-base text-slate-300 mt-2 leading-relaxed">
+              Os clientes vão clicar no seu perfil e falar diretamente com você pelo WhatsApp, sem nenhum intermediário.
             </p>
           </div>
 
-          {/* WhatsApp Obrigatório */}
-          <div className="space-y-3 p-4 rounded-xl bg-black/20 border border-white/10">
-            <div className="flex items-center justify-between">
-              <label htmlFor="whatsapp" className="block text-sm font-bold text-white flex items-center gap-2">
-                <Globe className="w-4 h-4 text-emerald-400" />
-                WhatsApp para Contato Direto
-              </label>
-              <span className="text-xs px-2 py-0.5 rounded bg-orange-500/20 text-orange-400 font-bold">Obrigatório</span>
-            </div>
-            <div className="flex gap-2">
-              <div className="w-20 px-3 py-3 rounded-xl bg-white/5 border border-white/15 text-slate-300 font-bold text-sm flex items-center justify-center select-none">
+          <div className="p-6 sm:p-8 rounded-3xl bg-black/40 border-2 border-emerald-500/30 space-y-4">
+            <label htmlFor="whatsapp" className="block text-base sm:text-lg font-black text-white flex items-center gap-2">
+              <Globe className="w-5 h-5 text-emerald-400" />
+              <span>Número do seu WhatsApp (com DDD):</span>
+            </label>
+
+            <div className="flex gap-3">
+              <div className="w-24 px-4 py-4 rounded-2xl bg-white/10 border border-white/20 text-white font-black text-base flex items-center justify-center shrink-0">
                 🇧🇷 +55
               </div>
               <input
@@ -976,166 +1059,163 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
                 type="text"
                 value={whatsapp}
                 onChange={(e) => setWhatsapp(e.target.value)}
-                placeholder="DDD + Número (ex: 11 99999-8888)"
-                className="flex-1 bg-black/30 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 text-sm font-medium"
+                placeholder="Ex: 11 99999-8888 ou 11999998888"
+                className="flex-1 bg-black/50 border-2 border-white/20 rounded-2xl px-5 py-4 text-white text-lg sm:text-xl font-bold placeholder-slate-500 focus:outline-none focus:border-emerald-500 min-h-[56px]"
               />
             </div>
-            <p className="text-xs text-emerald-400/90 flex items-center gap-1.5">
-              <Globe className="w-3.5 h-3.5" />
-              Digite o DDD e o número (ex: 11999998888 ou 11 99999-8888). O sistema aceita com ou sem máscara.
-            </p>
-          </div>
 
-          {/* Telefone Fixo ou Celular Alternativo */}
-          <div className="space-y-3 p-4 rounded-xl bg-black/20 border border-white/10">
-            <div className="flex items-center justify-between">
-              <label htmlFor="phone" className="block text-sm font-bold text-white">
-                Telefone de Apoio
-              </label>
-              <span className="text-xs px-2 py-0.5 rounded bg-slate-500/20 text-slate-300 font-bold">Opcional</span>
-            </div>
-            <div className="flex gap-2">
-              <div className="w-20 px-3 py-3 rounded-xl bg-white/5 border border-white/15 text-slate-300 font-bold text-sm flex items-center justify-center select-none">
-                🇧🇷 +55
-              </div>
-              <input
-                id="phone"
-                type="text"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="DDD + Número (ex: 11 4521-0000)"
-                className="flex-1 bg-black/30 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-orange-500/50 text-sm font-medium"
-              />
-            </div>
-            <div className="flex items-center gap-3">
-              <input
-                id="isPhonePublic"
-                type="checkbox"
-                checked={isPhonePublic}
-                onChange={(e) => setIsPhonePublic(e.target.checked)}
-                className="w-4 h-4 accent-orange-500 cursor-pointer"
-              />
-              <label htmlFor="isPhonePublic" className="text-xs text-slate-300 cursor-pointer">
-                Tornar este telefone público no perfil
-              </label>
-            </div>
-          </div>
-
-          {/* Checklist de requisitos */}
-          <div className="p-5 rounded-xl bg-white/5 border border-white/10 space-y-3">
-            <h3 className="text-sm font-bold text-white">
-              {publishReady ? '✅ Tudo pronto para publicar!' : 'Critérios para aparecer na vitrine:'}
-            </h3>
-            <ul className="space-y-2 text-xs">
-              <li className={`flex items-center gap-2 ${avatarUrl ? 'text-emerald-400' : 'text-slate-400'}`}>
-                {avatarUrl ? '✓' : '○'} Foto de perfil {avatarUrl ? '— OK' : '— Pendente na Etapa 2'}
-              </li>
-              <li className={`flex items-center gap-2 ${displayName.length >= 3 ? 'text-emerald-400' : 'text-slate-400'}`}>
-                {displayName.length >= 3 ? '✓' : '○'} Nome profissional {displayName.length >= 3 ? '— OK' : '— Pendente na Etapa 2'}
-              </li>
-              <li className={`flex items-center gap-2 ${bio.length >= 80 ? 'text-emerald-400' : 'text-slate-400'}`}>
-                {bio.length >= 80 ? '✓' : '○'} Apresentação profissional ({bio.length}/80 caracteres) {bio.length >= 80 ? '— OK' : `— faltam ${80 - bio.length} na Etapa 2`}
-              </li>
-              <li className={`flex items-center gap-2 ${selectedSpecialties.length >= 1 ? 'text-emerald-400' : 'text-slate-400'}`}>
-                {selectedSpecialties.length >= 1 ? '✓' : '○'} Especialidades ({selectedSpecialties.length} selecionadas) {selectedSpecialties.length >= 1 ? '— OK' : '— Pendente na Etapa 3'}
-              </li>
-              <li className={`flex items-center gap-2 ${city && state.length === 2 ? 'text-emerald-400' : 'text-slate-400'}`}>
-                {city && state.length === 2 ? '✓' : '○'} Cidade e UF {city && state.length === 2 ? `— ${city}/${state}` : '— Pendente na Etapa 3'}
-              </li>
-              <li className={`flex items-center gap-2 ${neighborhoodsInput.trim().length > 0 ? 'text-emerald-400' : 'text-slate-400'}`}>
-                {neighborhoodsInput.trim().length > 0 ? '✓' : '○'} Bairros de atendimento {neighborhoodsInput.trim().length > 0 ? '— OK' : '— Pendente na Etapa 3'}
-              </li>
-              <li className={`flex items-center gap-2 ${whatsapp.trim().length >= 10 ? 'text-emerald-400' : 'text-slate-400'}`}>
-                {whatsapp.trim().length >= 10 ? '✓' : '○'} WhatsApp com DDD {whatsapp.trim().length >= 10 ? '— OK' : '— Pendente acima'}
-              </li>
-              <li className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${isEmailConfirmed ? 'text-emerald-400' : 'text-amber-400'}`}>
-                <span className="flex items-center gap-2">
-                  {isEmailConfirmed ? '✓' : '⚠️'} E-mail confirmado {isEmailConfirmed ? '— OK' : '— Confirmação necessária para publicar anúncio'}
-                </span>
-                {!isEmailConfirmed && (
-                  <button
-                    type="button"
-                    onClick={handleSendConfirmationEmail}
-                    disabled={resendingEmail}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 text-xs font-bold transition border border-amber-500/40 disabled:opacity-50 self-start sm:self-auto"
-                  >
-                    {resendingEmail ? (
-                      <>
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        <span>Enviando link…</span>
-                      </>
-                    ) : (
-                      <>
-                        <Mail className="w-3.5 h-3.5" />
-                        <span>Enviar link de confirmação</span>
-                      </>
-                    )}
-                  </button>
-                )}
-              </li>
-            </ul>
-
-            {resendEmailSuccess && (
-              <div role="status" className="mt-3 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs flex items-center gap-2">
-                <MailCheck className="w-4 h-4 flex-shrink-0" />
-                <span>{resendEmailSuccess}</span>
+            {whatsapp.trim().length >= 10 && (
+              <div className="p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-sm font-bold flex items-center gap-2">
+                <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-400" />
+                <span>Número válido! Os clientes serão direcionados para: +55 {whatsapp}</span>
               </div>
             )}
           </div>
 
-          {/* Botões de Ação Final */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-white/10">
-            <div className="flex gap-3 w-full sm:w-auto">
-              <button
-                type="button"
-                onClick={() => setCurrentStep(3)}
-                className="px-5 py-2.5 rounded-xl border border-white/20 text-slate-300 text-sm font-semibold hover:bg-white/5 flex items-center gap-2"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                Voltar
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowLivePreview(true)}
-                className="px-5 py-2.5 rounded-xl border border-sky-500/30 text-sky-400 text-sm font-semibold hover:bg-sky-500/10 flex items-center gap-2"
-              >
-                <Eye className="w-4 h-4" />
-                Pré-visualizar
-              </button>
+          <div className="flex items-center justify-between pt-6 border-t border-white/10">
+            <button
+              type="button"
+              onClick={() => setCurrentStep(3)}
+              className="px-6 py-4 rounded-2xl border border-white/20 text-slate-300 text-base font-bold hover:bg-white/10 flex items-center gap-2 min-h-[52px]"
+            >
+              <ArrowLeft className="w-5 h-5" />
+              <span>Voltar</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                startTransition(async () => {
+                  await doSave();
+                  setCurrentStep(5);
+                });
+              }}
+              className="px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 text-white font-black text-base shadow-lg hover:brightness-110 transition flex items-center gap-2 min-h-[52px]"
+            >
+              {isPending && <Loader2 className="w-5 h-5 animate-spin" />}
+              <span>Avançar para Fotos & Publicação</span>
+              <ArrowRight className="w-5 h-5" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ETAPA 5: FOTOS DOS SEUS TRABALHOS & PUBLICAÇÃO (NOVA ETAPA INTEGRADA!) */}
+      {currentStep === 5 && (
+        <div className="rounded-3xl p-6 sm:p-10 bg-[#101622]/95 border border-white/15 space-y-8 shadow-2xl">
+          <div>
+            <span className="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+              Passo 5 de 5 • Conclusão
+            </span>
+            <h2 className="text-2xl sm:text-4xl font-black text-white mt-3">
+              Fotos dos seus Trabalhos e Publicação
+            </h2>
+            <p className="text-base text-slate-300 mt-2 leading-relaxed">
+              Tudo pronto! Você pode adicionar fotos reais de serviços agora ou publicar imediatamente para já começar a ser visto.
+            </p>
+          </div>
+
+          {/* Card Especial de Fotos */}
+          <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-amber-500/20 via-orange-500/15 to-black/40 border-2 border-amber-500/40 space-y-4">
+            <div className="flex items-center gap-4">
+              <div className="w-14 h-14 rounded-2xl bg-amber-500 text-black flex items-center justify-center font-black shrink-0 shadow-lg">
+                <Camera className="w-7 h-7" />
+              </div>
+              <div>
+                <h3 className="text-xl sm:text-2xl font-black text-white">
+                  Fotos Aumentam em até 5x suas Vendas!
+                </h3>
+                <p className="text-sm sm:text-base text-slate-200 mt-1">
+                  Clientes preferem profissionais que mostram móveis montados, armários e cozinhas prontas.
+                </p>
+              </div>
             </div>
 
-            <div className="flex gap-3 w-full sm:w-auto">
+            <div className="pt-2">
+              <Link
+                href="/painel/fotos"
+                className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl bg-white text-black font-black text-sm hover:bg-slate-200 transition shadow-md min-h-[48px]"
+              >
+                <Camera className="w-4 h-4" />
+                <span>Adicionar Fotos de Trabalhos Realizados</span>
+              </Link>
+            </div>
+          </div>
+
+          {/* Checklist Completo de Requisitos */}
+          <div className="p-6 rounded-3xl bg-black/40 border border-white/10 space-y-3">
+            <h4 className="text-base font-black text-white">Resumo dos seus dados:</h4>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+              <div className={`flex items-center gap-2 font-bold ${avatarUrl ? 'text-emerald-400' : 'text-slate-400'}`}>
+                {avatarUrl ? '✓ Foto de Perfil OK' : '○ Foto de Perfil Pendente'}
+              </div>
+              <div className={`flex items-center gap-2 font-bold ${displayName.length >= 3 ? 'text-emerald-400' : 'text-slate-400'}`}>
+                {displayName.length >= 3 ? `✓ Nome: ${displayName}` : '○ Nome Pendente'}
+              </div>
+              <div className={`flex items-center gap-2 font-bold ${bio.length >= 80 ? 'text-emerald-400' : 'text-slate-400'}`}>
+                {bio.length >= 80 ? `✓ Apresentação OK (${bio.length} letras)` : '○ Apresentação Curta'}
+              </div>
+              <div className={`flex items-center gap-2 font-bold ${selectedSpecialties.length >= 1 ? 'text-emerald-400' : 'text-slate-400'}`}>
+                {selectedSpecialties.length >= 1 ? `✓ ${selectedSpecialties.length} especialidades` : '○ Especialidades Pendentes'}
+              </div>
+              <div className={`flex items-center gap-2 font-bold ${city ? 'text-emerald-400' : 'text-slate-400'}`}>
+                {city ? `✓ Cidade: ${city}/${state}` : '○ Cidade Pendente'}
+              </div>
+              <div className={`flex items-center gap-2 font-bold ${whatsapp.length >= 10 ? 'text-emerald-400' : 'text-slate-400'}`}>
+                {whatsapp.length >= 10 ? `✓ WhatsApp: ${whatsapp}` : '○ WhatsApp Pendente'}
+              </div>
+            </div>
+          </div>
+
+          {/* Botões de Ação Principal */}
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-white/10">
+            <div className="flex items-center gap-3 w-full sm:w-auto">
+              <button
+                type="button"
+                onClick={() => setCurrentStep(4)}
+                className="px-6 py-4 rounded-2xl border border-white/20 text-slate-300 text-base font-bold hover:bg-white/10 flex items-center gap-2 min-h-[52px]"
+              >
+                <ArrowLeft className="w-5 h-5" />
+                <span>Voltar</span>
+              </button>
               <button
                 type="button"
                 disabled={isPending}
                 onClick={handleSaveDraft}
-                className="px-5 py-2.5 rounded-xl border border-white/20 text-white text-sm font-bold hover:bg-white/10 transition disabled:opacity-60"
+                className="px-6 py-4 rounded-2xl border border-white/20 text-white text-base font-bold hover:bg-white/10 transition min-h-[52px]"
               >
-                {isPending ? 'Salvando...' : 'Salvar Rascunho'}
+                Salvar Rascunho
               </button>
+            </div>
 
+            <div className="w-full sm:w-auto">
               {isPublished ? (
                 <button
                   type="button"
                   disabled={isPending}
                   onClick={() => handleTogglePublish(false)}
-                  className="px-6 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-sm font-black transition disabled:opacity-60"
+                  className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-amber-600 text-white font-black text-base hover:bg-amber-500 transition min-h-[52px]"
                 >
-                  {isPending ? 'Atualizando...' : 'Despublicar'}
+                  Pausar Anúncio (Despublicar)
                 </button>
               ) : (
                 <button
                   type="button"
                   disabled={isPending || !publishReady}
                   onClick={() => handleTogglePublish(true)}
-                  title={!publishReady ? 'Complete todos os campos obrigatórios acima para publicar' : ''}
-                  className={`px-6 py-2.5 text-sm flex items-center gap-2 rounded-xl font-black transition disabled:opacity-60 ${publishReady
-                      ? 'btn-neon'
-                      : 'bg-slate-700 text-slate-400 border border-white/10 cursor-not-allowed'
-                    }`}
+                  className={`w-full sm:w-auto px-10 py-5 rounded-2xl text-lg font-black transition-all shadow-[0_10px_35px_rgba(245,158,11,0.5)] flex items-center justify-center gap-3 min-h-[56px] ${
+                    publishReady
+                      ? 'bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-white hover:brightness-110 active:scale-95'
+                      : 'bg-slate-700 text-slate-400 cursor-not-allowed border border-white/10'
+                  }`}
                 >
-                  {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Globe className="w-4 h-4" />}
-                  {isPending ? 'Publicando...' : publishReady ? 'Publicar no Catálogo' : 'Complete os campos acima'}
+                  {isPending ? (
+                    <Loader2 className="w-6 h-6 animate-spin" />
+                  ) : (
+                    <Globe className="w-6 h-6" />
+                  )}
+                  <span>
+                    {isPending ? 'Publicando...' : publishReady ? 'PUBLICAR MEU ANÚNCIO AGORA' : 'Complete os campos para publicar'}
+                  </span>
                 </button>
               )}
             </div>
@@ -1143,83 +1223,15 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
         </div>
       )}
 
-      {/* Modal Interativo de Ajuste, Recorte e Centralização da Foto */}
+      {/* Modal de Recorte da Foto */}
       {cropperRawSrc && (
         <ImageCropperModal
           imageSrc={cropperRawSrc}
           fileName={cropperFileName}
-          title="Ajustar Foto de Perfil"
+          title="Ajustar Foto do Perfil"
           onCancel={() => setCropperRawSrc(null)}
           onConfirm={handleConfirmCrop}
         />
-      )}
-
-      {/* Modal de Pré-visualização do Perfil Público */}
-      {showLivePreview && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="glass-panel max-w-xl w-full rounded-3xl p-6 sm:p-8 border border-white/20 space-y-6 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-white/10 pb-4">
-              <div className="flex items-center gap-2">
-                <Eye className="w-5 h-5 text-orange-400" />
-                <h3 className="font-black text-white text-lg">Pré-visualização do Perfil Público</h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowLivePreview(false)}
-                className="text-slate-400 hover:text-white text-sm font-bold"
-              >
-                ✕ Fechar
-              </button>
-            </div>
-
-            {/* Simulação do Cartão Público */}
-            <div className="glass-card rounded-2xl p-6 border border-white/15 space-y-4">
-              <div className="flex items-start gap-4">
-                <div className="relative w-16 h-16 rounded-2xl overflow-hidden bg-white/10 border border-white/20 flex-shrink-0">
-                  {avatarUrl ? (
-                    <Image src={avatarUrl} alt={displayName} fill className="object-cover" />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-orange-400 font-bold text-xl">
-                      {displayName.charAt(0) || 'P'}
-                    </div>
-                  )}
-                </div>
-                <div>
-                  <h4 className="text-xl font-black text-white">{displayName || 'Seu Nome Profissional'}</h4>
-                  <p className="text-xs text-orange-400 font-semibold">{city || 'Cidade'} • {state || 'UF'}</p>
-                  <p className="text-xs text-slate-300 mt-1">{neighborhoodsInput ? `Atende: ${neighborhoodsInput}` : 'Atende toda a região'}</p>
-                </div>
-              </div>
-
-              <p className="text-sm text-slate-200 leading-relaxed bg-black/30 p-4 rounded-xl border border-white/5">
-                {bio || 'Sua apresentação profissional aparecerá aqui para os clientes que acessarem seu perfil.'}
-              </p>
-
-              {whatsapp && (
-                <div className="pt-2">
-                  <div className="btn-neon w-full py-3 text-center text-sm font-bold flex items-center justify-center gap-2">
-                    <Globe className="w-4 h-4" />
-                    Conversar no WhatsApp ({whatsapp})
-                  </div>
-                </div>
-              )}
-
-              <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-[11px] text-slate-400 leading-relaxed">
-                Este perfil é publicado pelo anunciante. A presença na plataforma não representa garantia da qualidade, prazo ou resultado do serviço.
-              </div>
-            </div>
-
-            <div className="text-center">
-              <button
-                type="button"
-                onClick={() => setShowLivePreview(false)}
-                className="btn-neon px-8 py-3 text-sm font-bold"
-              >
-                Entendido, voltar para a edição
-              </button>
-            </div>
-          </div>
-        </div>
       )}
     </div>
   );

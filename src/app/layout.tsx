@@ -7,6 +7,7 @@ import { Footer } from '@/components/layout/Footer';
 import { ConditionalShellWrapper } from '@/components/layout/ConditionalShellWrapper';
 import { PwaInstallBanner } from '@/components/pwa/PwaInstallBanner';
 import { BrandIntroSound } from '@/components/brand/BrandIntroSound';
+import { VirtualAssistant } from '@/components/assistant/VirtualAssistant';
 
 import { getBrandConfig } from '@/lib/config/brand';
 
@@ -105,6 +106,7 @@ export default function RootLayout({
         <ConditionalShellWrapper header={<Header />} footer={<Footer />}>
           {children}
         </ConditionalShellWrapper>
+        <VirtualAssistant />
         <BrandIntroSound />
         <PwaInstallBanner />
       </body>
