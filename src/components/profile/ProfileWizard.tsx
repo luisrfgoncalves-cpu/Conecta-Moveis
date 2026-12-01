@@ -64,9 +64,7 @@ interface Props {
   isEmailConfirmed: boolean;
 }
 
-// Cidades populares do polo de Jundiaí para seleção em 1 clique
-const QUICK_CITIES = [
-  'Jundiaí',
+// Cidades e bairros da região de Jundiaí
 const REGION_CITIES_NEIGHBORHOODS: Record<string, string[]> = {
   'Jundiaí': ['Toda a cidade', 'Centro', 'Vila Arens', 'Eloy Chaves', 'Retiro', 'Ponte São João', 'Medeiros', 'Anhangabaú', 'Vila Hortolândia', 'Vila Rami', 'Jardim Samambaia', 'Malota', 'Caxambu', 'Agapeama', 'Engordadouro', 'Fazenda Grande'],
   'Várzea Paulista': ['Toda a cidade', 'Centro', 'Jardim Paulista', 'Jardim Promeca', 'Vila Marajó', 'Jardim América', 'Jardim Buriti', 'Cidade Nova II'],
