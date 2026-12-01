@@ -87,7 +87,11 @@ export async function signUp(formData: unknown): Promise<ActionResult> {
       return { error: `Senha inválida: ${error.message}` };
     }
     // Mensagem genérica — não revelar se e-mail já existe
-    return { error: `Não foi possível criar a conta. (${error.message})` };
+    const causeMsg = (error as { cause?: { message?: string; code?: string } }).cause?.code
+      || (error as { cause?: { message?: string } }).cause?.message
+      || '';
+    const urlHost = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname : 'MISSING_URL';
+    return { error: `Não foi possível criar a conta. (${error.message}${causeMsg ? ` - ${causeMsg}` : ''} | ${urlHost})` };
   }
 
   const destination = userType === 'profissional' ? '/painel/perfil' : '/encontrar-profissionais';
