@@ -158,6 +158,57 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
     }
     setCustomSubnicheInput('');
   };
+
+  const validateWhatsappNumber = (raw: string): string | null => {
+    const digits = raw.replace(/\D/g, '');
+    if (digits.length < 10 || digits.length > 11) {
+      return 'Informe um WhatsApp válido com DDD (10 ou 11 dígitos). Ex: (11) 99999-9999';
+    }
+    if (/^(\d)\1+$/.test(digits)) {
+      return 'Número de WhatsApp inválido (dígitos repetidos).';
+    }
+    const ddd = parseInt(digits.slice(0, 2), 10);
+    if (ddd < 11 || ddd > 99) {
+      return 'DDD inválido no número de WhatsApp.';
+    }
+    if (digits.length === 11 && digits[2] !== '9') {
+      return 'Celular com 11 dígitos deve começar com 9 após o DDD.';
+    }
+    return null;
+  };
+
+  const validateCityNeighborhoods = (selectedCity: string, rawNeighborhoods: string): string | null => {
+    if (!selectedCity.trim()) return 'Informe a sua cidade base.';
+    const list = rawNeighborhoods
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (list.length === 0) return 'Informe pelo menos um bairro ou região atendida.';
+
+    const generic = new Set(['toda a cidade', 'centro', 'cidades vizinhas']);
+    const cityNorm = selectedCity.trim().toLowerCase();
+    const matchedCityKey = REGION_CITY_LIST.find((c) => c.toLowerCase() === cityNorm);
+
+    if (matchedCityKey) {
+      const validForCity = new Set(
+        REGION_CITIES_NEIGHBORHOODS[matchedCityKey].map((n) => n.toLowerCase())
+      );
+      for (const item of list) {
+        const itemNorm = item.toLowerCase();
+        if (generic.has(itemNorm) || validForCity.has(itemNorm)) continue;
+        // Verificar se esse bairro pertence a outra cidade do catálogo
+        const otherCity = REGION_CITY_LIST.find(
+          (c) =>
+            c !== matchedCityKey &&
+            REGION_CITIES_NEIGHBORHOODS[c].some((n) => n.toLowerCase() === itemNorm)
+        );
+        if (otherCity) {
+          return `O bairro "${item}" pertence a ${otherCity}, não a ${matchedCityKey}. Corrija a cidade ou remova esse bairro.`;
+        }
+      }
+    }
+    return null;
+  };
   const [whatsapp, setWhatsapp] = useState<string>(initialProfile?.whatsapp ?? '');
   const isWhatsappPublic = true;
   const [phone, setPhone] = useState<string>(initialProfile?.phone ?? '');
@@ -371,13 +422,15 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
           setCurrentStep(3);
           return;
         }
-        if (!neighborhoodsInput || neighborhoodsInput.trim().length === 0) {
-          setServerError('Informe os bairros ou cidades onde atende na Etapa 3.');
+        const cityErr = validateCityNeighborhoods(city, neighborhoodsInput);
+        if (cityErr) {
+          setServerError(cityErr);
           setCurrentStep(3);
           return;
         }
-        if (!whatsapp || whatsapp.trim().length < 10) {
-          setServerError('Informe um WhatsApp válido com DDD na Etapa 4.');
+        const whatsErr = validateWhatsappNumber(whatsapp);
+        if (whatsErr) {
+          setServerError(whatsErr);
           setCurrentStep(4);
           return;
         }
