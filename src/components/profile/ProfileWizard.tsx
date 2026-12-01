@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useState, useEffect, useTransition } from 'react';
 import Image from 'next/image';
@@ -64,54 +64,54 @@ interface Props {
   isEmailConfirmed: boolean;
 }
 
-// Cidades e bairros da regiÃ£o de JundiaÃ­
+// Cidades e bairros da região de Jundiaí
 const REGION_CITIES_NEIGHBORHOODS: Record<string, string[]> = {
-  'JundiaÃ­': ['Toda a cidade', 'Centro', 'Vila Arens', 'Eloy Chaves', 'Retiro', 'Ponte SÃ£o JoÃ£o', 'Medeiros', 'AnhangabaÃº', 'Vila HortolÃ¢ndia', 'Vila Rami', 'Jardim Samambaia', 'Malota', 'Caxambu', 'Agapeama', 'Engordadouro', 'Fazenda Grande'],
-  'VÃ¡rzea Paulista': ['Toda a cidade', 'Centro', 'Jardim Paulista', 'Jardim Promeca', 'Vila MarajÃ³', 'Jardim AmÃ©rica', 'Jardim Buriti', 'Cidade Nova II'],
-  'Campo Limpo Paulista': ['Toda a cidade', 'Centro', 'Botujuru', 'Jardim AmÃ©rica', 'Vila Cardoso', 'SÃ£o JosÃ©', 'Jardim Marsola'],
-  'Itupeva': ['Toda a cidade', 'Centro', 'Jardim Alegria', 'Parque das Laranjeiras', 'Monte Serrat', 'Cafezal', 'ChÃ¡caras'],
-  'Louveira': ['Toda a cidade', 'Centro', 'Santo AntÃ´nio', 'Jardim Esmeralda', 'Burck', 'Monterrey'],
-  'Vinhedo': ['Toda a cidade', 'Centro', 'Capela', 'Nova Vinhedo', 'AquÃ¡rio', 'Marambaia', 'SÃ£o Matheus'],
-  'Valinhos': ['Toda a cidade', 'Centro', 'Vila Santana', 'Jardim ParaÃ­so', 'Parque Portugal', 'Country Club'],
-  'CabreÃºva': ['Toda a cidade', 'Centro', 'JacarÃ©', 'Pinhal', 'Bonfim', 'Vilarejo'],
+  'Jundiaí': ['Toda a cidade', 'Centro', 'Vila Arens', 'Eloy Chaves', 'Retiro', 'Ponte São João', 'Medeiros', 'Anhangabaú', 'Vila Hortolândia', 'Vila Rami', 'Jardim Samambaia', 'Malota', 'Caxambu', 'Agapeama', 'Engordadouro', 'Fazenda Grande'],
+  'Várzea Paulista': ['Toda a cidade', 'Centro', 'Jardim Paulista', 'Jardim Promeca', 'Vila Marajó', 'Jardim América', 'Jardim Buriti', 'Cidade Nova II'],
+  'Campo Limpo Paulista': ['Toda a cidade', 'Centro', 'Botujuru', 'Jardim América', 'Vila Cardoso', 'São José', 'Jardim Marsola'],
+  'Itupeva': ['Toda a cidade', 'Centro', 'Jardim Alegria', 'Parque das Laranjeiras', 'Monte Serrat', 'Cafezal', 'Chácaras'],
+  'Louveira': ['Toda a cidade', 'Centro', 'Santo Antônio', 'Jardim Esmeralda', 'Burck', 'Monterrey'],
+  'Vinhedo': ['Toda a cidade', 'Centro', 'Capela', 'Nova Vinhedo', 'Aquário', 'Marambaia', 'São Matheus'],
+  'Valinhos': ['Toda a cidade', 'Centro', 'Vila Santana', 'Jardim Paraíso', 'Parque Portugal', 'Country Club'],
+  'Cabreúva': ['Toda a cidade', 'Centro', 'Jacaré', 'Pinhal', 'Bonfim', 'Vilarejo'],
   'Itatiba': ['Toda a cidade', 'Centro', 'Jardim de Lucca', 'Vila Cassaro', 'San Francisco', 'Parque da Colina'],
-  'Jarinu': ['Toda a cidade', 'Centro', 'MaracanÃ£', 'Campo Largo', 'Primavera'],
-  'Cajamar': ['Toda a cidade', 'Centro', 'JordanÃ©sia', 'Polvilho'],
+  'Jarinu': ['Toda a cidade', 'Centro', 'Maracanã', 'Campo Largo', 'Primavera'],
+  'Cajamar': ['Toda a cidade', 'Centro', 'Jordanésia', 'Polvilho'],
 };
 
 const REGION_CITY_LIST = Object.keys(REGION_CITIES_NEIGHBORHOODS);
 
 // Subnichos e especialidades detalhadas do setor moveleiro
 const EXTRA_SUBNICHES = [
-  'Montagem de MÃ³veis Novos',
-  'Desmontagem e Remontagem (MudanÃ§a)',
-  'Reparos e Consertos de MÃ³veis',
-  'Troca de DobradiÃ§as e CorrediÃ§as',
+  'Montagem de Móveis Novos',
+  'Desmontagem e Remontagem (Mudança)',
+  'Reparos e Consertos de Móveis',
+  'Troca de Dobradiças e Corrediças',
   'Regulagem de Portas e Gavetas',
-  'InstalaÃ§Ã£o de Fita e Perfil de LED',
-  'InstalaÃ§Ã£o de Painel de TV e Suportes',
+  'Instalação de Fita e Perfil de LED',
+  'Instalação de Painel de TV e Suportes',
   'Cozinhas Planejadas e Moduladas',
   'Guarda-Roupas e Closets',
-  'MÃ³veis Corporativos / EscritÃ³rio',
-  'MÃ³veis Sob Medida em MDF',
-  'RestauraÃ§Ã£o e Reforma de MÃ³veis',
+  'Móveis Corporativos / Escritório',
+  'Móveis Sob Medida em MDF',
+  'Restauração e Reforma de Móveis',
   'Cortes, Ajustes e Recortes para Cooktop/Pia',
-  'InstalaÃ§Ã£o de Puxadores e Fechaduras',
+  'Instalação de Puxadores e Fechaduras',
 ];
 
-// Modelos prontos de apresentaÃ§Ã£o para ajudar o profissional
+// Modelos prontos de apresentação para ajudar o profissional
 const BIO_TEMPLATES = [
   {
-    title: 'ðŸ”¨ Montador de MÃ³veis PrÃ¡tico',
-    text: 'Atuo com montagem e desmontagem de mÃ³veis planejados, modulados e convencionais em JundiaÃ­ e regiÃ£o. Tenho ferramentas prÃ³prias de qualidade, prezo por pontualidade, cuidado com a sua casa e fino acabamento.',
+    title: '🔨 Montador de Móveis Prático',
+    text: 'Atuo com montagem e desmontagem de móveis planejados, modulados e convencionais em Jundiaí e região. Tenho ferramentas próprias de qualidade, prezo por pontualidade, cuidado com a sua casa e fino acabamento.',
   },
   {
-    title: 'ðŸªš Marcenaria Sob Medida',
-    text: 'Marceneiro com ampla experiÃªncia em mÃ³veis sob medida, cozinhas, painÃ©is e dormitÃ³rios. Trabalho com MDF e ferragens de primeira linha, garantindo durabilidade, projeto personalizado e entrega no prazo combinado.',
+    title: '🪚 Marcenaria Sob Medida',
+    text: 'Marceneiro com ampla experiência em móveis sob medida, cozinhas, painéis e dormitórios. Trabalho com MDF e ferragens de primeira linha, garantindo durabilidade, projeto personalizado e entrega no prazo combinado.',
   },
   {
-    title: 'ðŸ”§ Reparos, Ajustes e Reformas',
-    text: 'Especialista em manutenÃ§Ã£o de mÃ³veis, regulagem de portas, troca de corrediÃ§as, dobradiÃ§as, pistÃµes e ajustes em geral. Atendimento Ã¡gil e cuidadoso com valores justos em toda a regiÃ£o.',
+    title: '🔧 Reparos, Ajustes e Reformas',
+    text: 'Especialista em manutenção de móveis, regulagem de portas, troca de corrediças, dobradiças, pistões e ajustes em geral. Atendimento ágil e cuidadoso com valores justos em toda a região.',
   },
 ];
 
@@ -131,7 +131,7 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
   const [isPublished, setIsPublished] = useState<boolean>(initialProfile?.is_published ?? false);
   const [displayName, setDisplayName] = useState<string>(initialProfile?.display_name ?? '');
   const [bio, setBio] = useState<string>(initialProfile?.bio ?? '');
-  const [city, setCity] = useState<string>(initialProfile?.city ?? 'JundiaÃ­');
+  const [city, setCity] = useState<string>(initialProfile?.city ?? 'Jundiaí');
   const [state, setState] = useState<string>(initialProfile?.state ?? 'SP');
   const [neighborhoodsInput, setNeighborhoodsInput] = useState<string>(
     initialProfile?.service_regions?.[0]?.neighborhoods?.join(', ') ?? ''
@@ -160,17 +160,17 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
   const validateWhatsappNumber = (raw: string): string | null => {
     const digits = raw.replace(/\D/g, '');
     if (digits.length < 10 || digits.length > 11) {
-      return 'Informe um WhatsApp vÃ¡lido com DDD (10 ou 11 dÃ­gitos). Ex: (11) 99999-9999';
+      return 'Informe um WhatsApp válido com DDD (10 ou 11 dígitos). Ex: (11) 99999-9999';
     }
     if (/^(\d)\1+$/.test(digits)) {
-      return 'NÃºmero de WhatsApp invÃ¡lido (dÃ­gitos repetidos).';
+      return 'Número de WhatsApp inválido (dígitos repetidos).';
     }
     const ddd = parseInt(digits.slice(0, 2), 10);
     if (ddd < 11 || ddd > 99) {
-      return 'DDD invÃ¡lido no nÃºmero de WhatsApp.';
+      return 'DDD inválido no número de WhatsApp.';
     }
     if (digits.length === 11 && digits[2] !== '9') {
-      return 'Celular com 11 dÃ­gitos deve comeÃ§ar com 9 apÃ³s o DDD.';
+      return 'Celular com 11 dígitos deve começar com 9 após o DDD.';
     }
     return null;
   };
@@ -181,7 +181,7 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean);
-    if (list.length === 0) return 'Informe pelo menos um bairro ou regiÃ£o atendida.';
+    if (list.length === 0) return 'Informe pelo menos um bairro ou região atendida.';
 
     const generic = new Set(['toda a cidade', 'centro', 'cidades vizinhas']);
     const cityNorm = selectedCity.trim().toLowerCase();
@@ -194,14 +194,14 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
       for (const item of list) {
         const itemNorm = item.toLowerCase();
         if (generic.has(itemNorm) || validForCity.has(itemNorm)) continue;
-        // Verificar se esse bairro pertence a outra cidade do catÃ¡logo
+        // Verificar se esse bairro pertence a outra cidade do catálogo
         const otherCity = REGION_CITY_LIST.find(
           (c) =>
             c !== matchedCityKey &&
             REGION_CITIES_NEIGHBORHOODS[c].some((n) => n.toLowerCase() === itemNorm)
         );
         if (otherCity) {
-          return `O bairro "${item}" pertence a ${otherCity}, nÃ£o a ${matchedCityKey}. Corrija a cidade ou remova esse bairro.`;
+          return `O bairro "${item}" pertence a ${otherCity}, não a ${matchedCityKey}. Corrija a cidade ou remova esse bairro.`;
         }
       }
     }
@@ -226,14 +226,14 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
 
   // 5 Etapas Intuitivas e Claras
   const steps = [
-    { number: 1, title: 'O que vocÃª faz?', icon: Wrench, short: 'AtuaÃ§Ã£o' },
+    { number: 1, title: 'O que você faz?', icon: Wrench, short: 'Atuação' },
     { number: 2, title: 'Sua foto e nome', icon: User, short: 'Identidade' },
-    { number: 3, title: 'Onde vocÃª atende?', icon: MapPin, short: 'RegiÃ£o' },
+    { number: 3, title: 'Onde você atende?', icon: MapPin, short: 'Região' },
     { number: 4, title: 'Seu WhatsApp', icon: Phone, short: 'Contato' },
     { number: 5, title: 'Fotos e Publicar', icon: Images, short: 'Publicar' },
   ];
 
-  // CritÃ©rios para publicaÃ§Ã£o
+  // Critérios para publicação
   const publishReady =
     !!avatarUrl &&
     displayName.trim().length >= 3 &&
@@ -254,7 +254,7 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
 
     const validation = validateClientImageFile(rawFile, 15 * 1024 * 1024);
     if (!validation.valid) {
-      setServerError(validation.error || 'Arquivo invÃ¡lido.');
+      setServerError(validation.error || 'Arquivo inválido.');
       return;
     }
 
@@ -279,7 +279,7 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
         setServerError(res.error);
       } else if (res.data?.publicUrl) {
         setAvatarUrl(res.data.publicUrl);
-        setServerSuccess('âœ… Foto atualizada com sucesso!');
+        setServerSuccess('✅ Foto atualizada com sucesso!');
       }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Falha ao processar foto.';
@@ -363,7 +363,7 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
 
   async function handleSendConfirmationEmail() {
     if (!userEmail) {
-      setServerError('E-mail nÃ£o identificado.');
+      setServerError('E-mail não identificado.');
       return;
     }
     setResendingEmail(true);
@@ -385,7 +385,7 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
     setServerSuccess('');
     startTransition(async () => {
       const id = await doSave();
-      if (id) setServerSuccess('âœ… Dados salvos com sucesso!');
+      if (id) setServerSuccess('✅ Dados salvos com sucesso!');
     });
   }
 
@@ -406,7 +406,7 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
           return;
         }
         if (!bio || bio.trim().length < 80) {
-          setServerError(`Sua apresentaÃ§Ã£o precisa de pelo menos 80 caracteres (vocÃª tem ${bio.trim().length}). VocÃª pode usar um dos modelos prontos na Etapa 2!`);
+          setServerError(`Sua apresentação precisa de pelo menos 80 caracteres (você tem ${bio.trim().length}). Você pode usar um dos modelos prontos na Etapa 2!`);
           setCurrentStep(2);
           return;
         }
@@ -444,15 +444,15 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
         setIsPublished(targetState);
         if (targetState) {
           setIsEditMode(false);
-          setServerSuccess('ðŸŽ‰ ParabÃ©ns! Seu perfil foi publicado e jÃ¡ estÃ¡ visÃ­vel para os clientes de toda a regiÃ£o!');
+          setServerSuccess('🎉 Parabéns! Seu perfil foi publicado e já está visível para os clientes de toda a região!');
         } else {
-          setServerSuccess('Perfil pausado como rascunho. Ele nÃ£o estÃ¡ mais visÃ­vel no catÃ¡logo.');
+          setServerSuccess('Perfil pausado como rascunho. Ele não está mais visível no catálogo.');
         }
       }
     });
   }
 
-  // â”€â”€â”€ MODO VISUALIZAÃ‡ÃƒO: PERFIL JÃ EXISTE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ─── MODO VISUALIZAÇÃO: PERFIL JÁ EXISTE ─────────────────────────────────────
   if (hasExistingProfile && !isEditMode) {
     return (
       <div className="space-y-6">
@@ -474,12 +474,12 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
             </div>
             <div>
               <h3 className={`text-xl font-black ${isPublished ? 'text-emerald-300' : 'text-amber-300'}`}>
-                {isPublished ? 'Seu AnÃºncio EstÃ¡ Ativo e VisÃ­vel!' : 'AnÃºncio Salvo como Rascunho'}
+                {isPublished ? 'Seu Anúncio Está Ativo e Visível!' : 'Anúncio Salvo como Rascunho'}
               </h3>
               <p className="text-sm text-slate-200 mt-0.5">
                 {isPublished
-                  ? 'Clientes jÃ¡ podem encontrar seu perfil e falar direto no seu WhatsApp.'
-                  : 'Seu perfil ainda nÃ£o aparece nas buscas. Clique em "Editar" para publicar.'}
+                  ? 'Clientes já podem encontrar seu perfil e falar direto no seu WhatsApp.'
+                  : 'Seu perfil ainda não aparece nas buscas. Clique em "Editar" para publicar.'}
               </p>
             </div>
           </div>
@@ -525,10 +525,10 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
           </div>
         )}
 
-        {/* Resumo do Perfil Estilo CartÃ£o Profissional */}
+        {/* Resumo do Perfil Estilo Cartão Profissional */}
         <div className="rounded-3xl p-6 sm:p-8 bg-[#101622]/95 border border-white/15 space-y-6 shadow-2xl">
           <div className="flex items-center justify-between border-b border-white/10 pb-4">
-            <h2 className="text-xl font-black text-white">Como seu anÃºncio aparece na Vitrine:</h2>
+            <h2 className="text-xl font-black text-white">Como seu anúncio aparece na Vitrine:</h2>
             <span
               className={`px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider ${
                 isPublished
@@ -536,7 +536,7 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
                   : 'bg-amber-500/20 text-amber-400 border border-amber-500/40'
               }`}
             >
-              {isPublished ? 'â— Publicado' : 'â—‹ Em Rascunho'}
+              {isPublished ? '● Publicado' : '○ Em Rascunho'}
             </span>
           </div>
 
@@ -556,7 +556,7 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
               <h3 className="text-2xl sm:text-3xl font-black text-white">{displayName || 'Nome Profissional'}</h3>
               <p className="text-base text-amber-400 font-bold flex items-center justify-center sm:justify-start gap-1.5">
                 <MapPin className="w-5 h-5 shrink-0" />
-                <span>{city} â€¢ {state}</span>
+                <span>{city} • {state}</span>
               </p>
               {whatsapp && (
                 <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500/20 text-emerald-300 font-bold text-sm border border-emerald-500/30">
@@ -569,7 +569,7 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
 
           {bio && (
             <div className="p-6 rounded-2xl bg-black/30 border border-white/10 space-y-2">
-              <p className="text-xs font-black uppercase tracking-wider text-amber-400">Sua ApresentaÃ§Ã£o (Bio)</p>
+              <p className="text-xs font-black uppercase tracking-wider text-amber-400">Sua Apresentação (Bio)</p>
               <p className="text-base text-slate-200 leading-relaxed whitespace-pre-wrap">{bio}</p>
             </div>
           )}
@@ -587,7 +587,7 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
                       key={s.id}
                       className="px-4 py-2 rounded-xl text-sm bg-amber-500/15 text-amber-200 border border-amber-500/30 font-bold"
                     >
-                      âœ“ {s.name}
+                      ✓ {s.name}
                     </span>
                   ))}
               </div>
@@ -601,9 +601,9 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
                 <Camera className="w-6 h-6" />
               </div>
               <div>
-                <h4 className="font-extrabold text-white text-base">Fotos de ApresentaÃ§Ã£o</h4>
+                <h4 className="font-extrabold text-white text-base">Fotos de Apresentação</h4>
                 <p className="text-sm text-slate-300">
-                  Envie fotos reais dos seus serviÃ§os para os clientes verem a qualidade do seu trabalho.
+                  Envie fotos reais dos seus serviços para os clientes verem a qualidade do seu trabalho.
                 </p>
               </div>
             </div>
@@ -616,7 +616,7 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
           </div>
         </div>
 
-        {/* RodapÃ© de AÃ§Ãµes */}
+        {/* Rodapé de Ações */}
         <div className="flex flex-wrap items-center justify-between gap-4 pt-4">
           <button
             type="button"
@@ -624,7 +624,7 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
             onClick={() => {
               if (
                 window.confirm(
-                  'Tem certeza que deseja excluir seu anÃºncio definitivamente? Todos os dados, fotos e acessos serÃ£o removidos.'
+                  'Tem certeza que deseja excluir seu anúncio definitivamente? Todos os dados, fotos e acessos serão removidos.'
                 )
               ) {
                 startTransition(async () => {
@@ -639,7 +639,7 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
             }}
             className="px-5 py-3 rounded-2xl bg-red-600/15 text-red-400 border border-red-500/30 text-sm font-bold hover:bg-red-600/25 transition min-h-[48px]"
           >
-            {isPending ? 'Processando...' : 'Excluir Meu AnÃºncio'}
+            {isPending ? 'Processando...' : 'Excluir Meu Anúncio'}
           </button>
 
           {isPublished && (
@@ -649,7 +649,7 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
               onClick={() => handleTogglePublish(false)}
               className="px-6 py-3 rounded-2xl bg-amber-600/20 text-amber-300 border border-amber-500/30 text-sm font-bold hover:bg-amber-600/30 transition min-h-[48px]"
             >
-              {isPending ? 'Atualizando...' : 'Pausar AnÃºncio (Despublicar)'}
+              {isPending ? 'Atualizando...' : 'Pausar Anúncio (Despublicar)'}
             </button>
           )}
         </div>
@@ -657,10 +657,10 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
     );
   }
 
-  // â”€â”€â”€ MODO EDIÃ‡ÃƒO / WIZARD GUIADO EM 5 ETAPAS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ─── MODO EDIÇÃO / WIZARD GUIADO EM 5 ETAPAS ─────────────────────────────────
   return (
     <div className="space-y-8">
-      {/* Stepper Superior Intuitivo com NÃºmeros Grandes */}
+      {/* Stepper Superior Intuitivo com Números Grandes */}
       <div className="rounded-3xl p-6 sm:p-8 bg-[#101622]/95 border border-white/15 shadow-xl">
         {hasExistingProfile && (
           <button
@@ -705,7 +705,7 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
                       : 'bg-white/10 text-slate-300'
                   }`}
                 >
-                  {isPassed ? 'âœ“' : st.number}
+                  {isPassed ? '✓' : st.number}
                 </div>
                 <div className="text-left">
                   <span className="block text-xs uppercase tracking-wider opacity-70">
@@ -741,18 +741,18 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
         </div>
       )}
 
-      {/* ETAPA 1: O QUE VOCÃŠ FAZ? */}
+      {/* ETAPA 1: O QUE VOCÊ FAZ? */}
       {currentStep === 1 && (
         <div className="rounded-3xl p-6 sm:p-10 bg-[#101622]/95 border border-white/15 space-y-8 shadow-2xl">
           <div>
             <span className="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30">
-              Passo 1 de 5 â€¢ ObrigatÃ³rio
+              Passo 1 de 5 • Obrigatório
             </span>
             <h2 className="text-2xl sm:text-4xl font-black text-white mt-3">
-              Qual Ã© a sua profissÃ£o ou serviÃ§o principal?
+              Qual é a sua profissão ou serviço principal?
             </h2>
             <p className="text-base text-slate-300 mt-2 leading-relaxed">
-              Clique nos cards abaixo para selecionar o que vocÃª faz. Se vocÃª faz mais de uma coisa (ex: montagem e marcenaria), pode marcar vÃ¡rias!
+              Clique nos cards abaixo para selecionar o que você faz. Se você faz mais de uma coisa (ex: montagem e marcenaria), pode marcar várias!
             </p>
           </div>
 
@@ -787,7 +787,7 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
                           isSelected ? 'bg-amber-500 text-black' : 'bg-white/10 text-transparent border border-white/20'
                         }`}
                       >
-                        âœ“
+                        ✓
                       </div>
                       <h3 className="font-black text-white text-lg sm:text-xl">{cat.name}</h3>
                     </div>
@@ -810,7 +810,7 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
                 Especialidades e Subnichos (Opcional)
               </h3>
               <p className="text-xs sm:text-sm text-slate-400">
-                Marque os serviÃ§os especÃ­ficos que vocÃª realiza (reparos, dobradiÃ§as, LED, etc.) ou adicione os seus abaixo:
+                Marque os serviços específicos que você realiza (reparos, dobradiças, LED, etc.) ou adicione os seus abaixo:
               </p>
             </div>
 
@@ -829,7 +829,7 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
                     }`}
                   >
                     <span className={`w-4 h-4 rounded flex items-center justify-center text-[10px] shrink-0 ${active ? 'bg-amber-500 text-black font-black' : 'bg-white/10 text-transparent'}`}>
-                      âœ“
+                      ✓
                     </span>
                     <span className="truncate">{sub}</span>
                   </button>
@@ -849,7 +849,7 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
                     addCustomSubniche();
                   }
                 }}
-                placeholder="Outro serviÃ§o? Ex: Troca de pistÃ£o a gÃ¡s, fita LED..."
+                placeholder="Outro serviço? Ex: Troca de pistão a gás, fita LED..."
                 className="flex-1 bg-black/40 border border-white/20 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-400"
               />
               <button
@@ -863,7 +863,7 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
 
             {selectedSubniches.length > 0 && (
               <p className="text-xs text-emerald-400 font-semibold">
-                âœ“ {selectedSubniches.length} subnicho(s) selecionado(s): {selectedSubniches.join(', ')}
+                ✓ {selectedSubniches.length} subnicho(s) selecionado(s): {selectedSubniches.join(', ')}
               </p>
             )}
           </div>
@@ -872,10 +872,10 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
             <p className="text-sm font-semibold text-slate-400">
               {selectedSpecialties.length > 0 ? (
                 <span className="text-emerald-400">
-                  âœ“ {selectedSpecialties.length} especialidade(s) marcada(s)
+                  ✓ {selectedSpecialties.length} especialidade(s) marcada(s)
                 </span>
               ) : (
-                'Selecione pelo menos uma opÃ§Ã£o acima'
+                'Selecione pelo menos uma opção acima'
               )}
             </p>
             <button
@@ -888,7 +888,7 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
               }}
               className="px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 text-white font-black text-base shadow-lg hover:brightness-110 transition flex items-center gap-2 min-h-[52px]"
             >
-              <span>AvanÃ§ar para Foto e Nome</span>
+              <span>Avançar para Foto e Nome</span>
               <ArrowRight className="w-5 h-5" />
             </button>
           </div>
@@ -900,13 +900,13 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
         <div className="rounded-3xl p-6 sm:p-10 bg-[#101622]/95 border border-white/15 space-y-8 shadow-2xl">
           <div>
             <span className="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30">
-              Passo 2 de 5 â€¢ Identidade
+              Passo 2 de 5 • Identidade
             </span>
             <h2 className="text-2xl sm:text-4xl font-black text-white mt-3">
               Sua Foto e Nome Profissional
             </h2>
             <p className="text-base text-slate-300 mt-2 leading-relaxed">
-              Perfis com foto clara ou logotipo da sua marcenaria passam muito mais confianÃ§a para o cliente fechar serviÃ§o com vocÃª.
+              Perfis com foto clara ou logotipo da sua marcenaria passam muito mais confiança para o cliente fechar serviço com você.
             </p>
           </div>
 
@@ -943,7 +943,7 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
                 className="hidden"
               />
               <p className="text-sm text-slate-300">
-                Pode ser sua foto segurando ferramentas ou o logo da sua empresa. VocÃª poderÃ¡ cortar e ajustar antes de salvar!
+                Pode ser sua foto segurando ferramentas ou o logo da sua empresa. Você poderá cortar e ajustar antes de salvar!
               </p>
             </div>
           </div>
@@ -958,11 +958,11 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
               type="text"
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
-              placeholder="Ex: Carlos Montador de MÃ³veis ou Marcenaria Silva"
+              placeholder="Ex: Carlos Montador de Móveis ou Marcenaria Silva"
               className="w-full bg-black/40 border-2 border-white/20 rounded-2xl px-5 py-4 text-white text-base sm:text-lg placeholder-slate-400 focus:outline-none focus:border-amber-500 min-h-[54px]"
             />
             <p className="text-xs sm:text-sm text-slate-400">
-              Como vocÃª quer ser chamado pelos clientes nos orÃ§amentos.
+              Como você quer ser chamado pelos clientes nos orçamentos.
             </p>
           </div>
 
@@ -970,12 +970,12 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
           <div className="space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <label htmlFor="bio" className="block text-base sm:text-lg font-black text-white">
-                Sua ApresentaÃ§Ã£o (Bio) <span className="text-amber-400">*</span>
+                Sua Apresentação (Bio) <span className="text-amber-400">*</span>
               </label>
               <span className={`text-sm font-bold ${bio.length >= 80 ? 'text-emerald-400' : 'text-amber-400'}`}>
                 {bio.length >= 80
-                  ? 'âœ… Tamanho ideal atingido!'
-                  : `MÃ­nimo de 80 letras (faltam ${Math.max(0, 80 - bio.length)})`}
+                  ? '✅ Tamanho ideal atingido!'
+                  : `Mínimo de 80 letras (faltam ${Math.max(0, 80 - bio.length)})`}
               </span>
             </div>
 
@@ -1017,7 +1017,7 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
               rows={4}
               value={bio}
               onChange={(e) => setBio(e.target.value)}
-              placeholder="Fale um pouco sobre sua experiÃªncia, cuidados e se tem ferramentas prÃ³prias..."
+              placeholder="Fale um pouco sobre sua experiência, cuidados e se tem ferramentas próprias..."
               className="w-full bg-black/40 border-2 border-white/20 rounded-2xl p-5 text-white text-base leading-relaxed placeholder-slate-400 focus:outline-none focus:border-amber-500 resize-none min-h-[120px]"
             />
           </div>
@@ -1042,34 +1042,34 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
               className="px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 text-white font-black text-base shadow-lg hover:brightness-110 transition flex items-center gap-2 min-h-[52px]"
             >
               {isPending && <Loader2 className="w-5 h-5 animate-spin" />}
-              <span>AvanÃ§ar para Onde Atende</span>
+              <span>Avançar para Onde Atende</span>
               <ArrowRight className="w-5 h-5" />
             </button>
           </div>
         </div>
       )}
 
-      {/* ETAPA 3: ONDE VOCÃŠ ATENDE? */}
+      {/* ETAPA 3: ONDE VOCÊ ATENDE? */}
       {currentStep === 3 && (
         <div className="rounded-3xl p-6 sm:p-10 bg-[#101622]/95 border border-white/15 space-y-8 shadow-2xl">
           <div>
             <span className="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30">
-              Passo 3 de 5 â€¢ RegiÃ£o
+              Passo 3 de 5 • Região
             </span>
             <h2 className="text-2xl sm:text-4xl font-black text-white mt-3">
-              Onde vocÃª presta serviÃ§os?
+              Onde você presta serviços?
             </h2>
             <p className="text-base text-slate-300 mt-2 leading-relaxed">
-              Informe a sua cidade base e os bairros ou cidades vizinhas onde vocÃª vai fazer orÃ§amentos e atendimentos.
+              Informe a sua cidade base e os bairros ou cidades vizinhas onde você vai fazer orçamentos e atendimentos.
             </p>
           </div>
 
-          {/* SeleÃ§Ã£o de Cidade Base: Lista rolÃ¡vel da regiÃ£o de JundiaÃ­ + digitaÃ§Ã£o livre */}
+          {/* Seleção de Cidade Base: Lista rolável da região de Jundiaí + digitação livre */}
           <div className="space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="sm:col-span-2 space-y-2">
                 <label htmlFor="city-select" className="block text-sm font-bold text-slate-300">
-                  Cidade Base (RegiÃ£o de JundiaÃ­):
+                  Cidade Base (Região de Jundiaí):
                 </label>
                 <select
                   id="city-select"
@@ -1115,13 +1115,13 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
             </div>
           </div>
 
-          {/* Bairros e RegiÃµes Atendidas: Lista rolÃ¡vel da cidade + digitaÃ§Ã£o livre */}
+          {/* Bairros e Regiões Atendidas: Lista rolável da cidade + digitação livre */}
           <div className="space-y-3">
             <label htmlFor="neighborhoods" className="block text-base sm:text-lg font-black text-white">
-              Bairros e Cidades Vizinhas que vocÃª atende:
+              Bairros e Cidades Vizinhas que você atende:
             </label>
             <select
-              aria-label="Selecionar bairro ou regiÃ£o"
+              aria-label="Selecionar bairro ou região"
               value=""
               onChange={(e) => {
                 if (e.target.value) {
@@ -1170,7 +1170,7 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
               className="px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 text-white font-black text-base shadow-lg hover:brightness-110 transition flex items-center gap-2 min-h-[52px]"
             >
               {isPending && <Loader2 className="w-5 h-5 animate-spin" />}
-              <span>AvanÃ§ar para WhatsApp</span>
+              <span>Avançar para WhatsApp</span>
               <ArrowRight className="w-5 h-5" />
             </button>
           </div>
@@ -1182,25 +1182,25 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
         <div className="rounded-3xl p-6 sm:p-10 bg-[#101622]/95 border border-white/15 space-y-8 shadow-2xl">
           <div>
             <span className="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30">
-              Passo 4 de 5 â€¢ Contato Direto
+              Passo 4 de 5 • Contato Direto
             </span>
             <h2 className="text-2xl sm:text-4xl font-black text-white mt-3">
-              Qual Ã© o seu WhatsApp para orÃ§amentos?
+              Qual é o seu WhatsApp para orçamentos?
             </h2>
             <p className="text-base text-slate-300 mt-2 leading-relaxed">
-              Os clientes vÃ£o clicar no seu perfil e falar diretamente com vocÃª pelo WhatsApp, sem nenhum intermediÃ¡rio.
+              Os clientes vão clicar no seu perfil e falar diretamente com você pelo WhatsApp, sem nenhum intermediário.
             </p>
           </div>
 
           <div className="p-6 sm:p-8 rounded-3xl bg-black/40 border-2 border-emerald-500/30 space-y-4">
             <label htmlFor="whatsapp" className="block text-base sm:text-lg font-black text-white flex items-center gap-2">
               <Globe className="w-5 h-5 text-emerald-400" />
-              <span>NÃºmero do seu WhatsApp (com DDD):</span>
+              <span>Número do seu WhatsApp (com DDD):</span>
             </label>
 
             <div className="flex gap-3">
               <div className="w-24 px-4 py-4 rounded-2xl bg-white/10 border border-white/20 text-white font-black text-base flex items-center justify-center shrink-0">
-                ðŸ‡§ðŸ‡· +55
+                🇧🇷 +55
               </div>
               <input
                 id="whatsapp"
@@ -1215,7 +1215,7 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
             {whatsapp.trim().length >= 10 && (
               <div className="p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-sm font-bold flex items-center gap-2">
                 <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-400" />
-                <span>NÃºmero vÃ¡lido! Os clientes serÃ£o direcionados para: +55 {whatsapp}</span>
+                <span>Número válido! Os clientes serão direcionados para: +55 {whatsapp}</span>
               </div>
             )}
           </div>
@@ -1240,25 +1240,25 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
               className="px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 text-white font-black text-base shadow-lg hover:brightness-110 transition flex items-center gap-2 min-h-[52px]"
             >
               {isPending && <Loader2 className="w-5 h-5 animate-spin" />}
-              <span>AvanÃ§ar para Fotos & PublicaÃ§Ã£o</span>
+              <span>Avançar para Fotos & Publicação</span>
               <ArrowRight className="w-5 h-5" />
             </button>
           </div>
         </div>
       )}
 
-      {/* ETAPA 5: FOTOS DOS SEUS TRABALHOS & PUBLICAÃ‡ÃƒO (NOVA ETAPA INTEGRADA!) */}
+      {/* ETAPA 5: FOTOS DOS SEUS TRABALHOS & PUBLICAÇÃO (NOVA ETAPA INTEGRADA!) */}
       {currentStep === 5 && (
         <div className="rounded-3xl p-6 sm:p-10 bg-[#101622]/95 border border-white/15 space-y-8 shadow-2xl">
           <div>
             <span className="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-              Passo 5 de 5 â€¢ ConclusÃ£o
+              Passo 5 de 5 • Conclusão
             </span>
             <h2 className="text-2xl sm:text-4xl font-black text-white mt-3">
-              Fotos dos seus Trabalhos e PublicaÃ§Ã£o
+              Fotos dos seus Trabalhos e Publicação
             </h2>
             <p className="text-base text-slate-300 mt-2 leading-relaxed">
-              Tudo pronto! VocÃª pode adicionar fotos reais de serviÃ§os agora ou publicar imediatamente para jÃ¡ comeÃ§ar a ser visto.
+              Tudo pronto! Você pode adicionar fotos reais de serviços agora ou publicar imediatamente para já começar a ser visto.
             </p>
           </div>
 
@@ -1270,10 +1270,10 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
               </div>
               <div>
                 <h3 className="text-xl sm:text-2xl font-black text-white">
-                  Fotos Aumentam em atÃ© 5x suas Vendas!
+                  Fotos Aumentam em até 5x suas Vendas!
                 </h3>
                 <p className="text-sm sm:text-base text-slate-200 mt-1">
-                  Clientes preferem profissionais que mostram mÃ³veis montados, armÃ¡rios e cozinhas prontas.
+                  Clientes preferem profissionais que mostram móveis montados, armários e cozinhas prontas.
                 </p>
               </div>
             </div>
@@ -1294,27 +1294,27 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
             <h4 className="text-base font-black text-white">Resumo dos seus dados:</h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
               <div className={`flex items-center gap-2 font-bold ${avatarUrl ? 'text-emerald-400' : 'text-slate-400'}`}>
-                {avatarUrl ? 'âœ“ Foto de Perfil OK' : 'â—‹ Foto de Perfil Pendente'}
+                {avatarUrl ? '✓ Foto de Perfil OK' : '○ Foto de Perfil Pendente'}
               </div>
               <div className={`flex items-center gap-2 font-bold ${displayName.length >= 3 ? 'text-emerald-400' : 'text-slate-400'}`}>
-                {displayName.length >= 3 ? `âœ“ Nome: ${displayName}` : 'â—‹ Nome Pendente'}
+                {displayName.length >= 3 ? `✓ Nome: ${displayName}` : '○ Nome Pendente'}
               </div>
               <div className={`flex items-center gap-2 font-bold ${bio.length >= 80 ? 'text-emerald-400' : 'text-slate-400'}`}>
-                {bio.length >= 80 ? `âœ“ ApresentaÃ§Ã£o OK (${bio.length} letras)` : 'â—‹ ApresentaÃ§Ã£o Curta'}
+                {bio.length >= 80 ? `✓ Apresentação OK (${bio.length} letras)` : '○ Apresentação Curta'}
               </div>
               <div className={`flex items-center gap-2 font-bold ${selectedSpecialties.length >= 1 ? 'text-emerald-400' : 'text-slate-400'}`}>
-                {selectedSpecialties.length >= 1 ? `âœ“ ${selectedSpecialties.length} especialidades` : 'â—‹ Especialidades Pendentes'}
+                {selectedSpecialties.length >= 1 ? `✓ ${selectedSpecialties.length} especialidades` : '○ Especialidades Pendentes'}
               </div>
               <div className={`flex items-center gap-2 font-bold ${city ? 'text-emerald-400' : 'text-slate-400'}`}>
-                {city ? `âœ“ Cidade: ${city}/${state}` : 'â—‹ Cidade Pendente'}
+                {city ? `✓ Cidade: ${city}/${state}` : '○ Cidade Pendente'}
               </div>
               <div className={`flex items-center gap-2 font-bold ${whatsapp.length >= 10 ? 'text-emerald-400' : 'text-slate-400'}`}>
-                {whatsapp.length >= 10 ? `âœ“ WhatsApp: ${whatsapp}` : 'â—‹ WhatsApp Pendente'}
+                {whatsapp.length >= 10 ? `✓ WhatsApp: ${whatsapp}` : '○ WhatsApp Pendente'}
               </div>
             </div>
           </div>
 
-          {/* BotÃµes de AÃ§Ã£o Principal */}
+          {/* Botões de Ação Principal */}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-white/10">
             <div className="flex items-center gap-3 w-full sm:w-auto">
               <button
@@ -1343,7 +1343,7 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
                   onClick={() => handleTogglePublish(false)}
                   className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-amber-600 text-white font-black text-base hover:bg-amber-500 transition min-h-[52px]"
                 >
-                  Pausar AnÃºncio (Despublicar)
+                  Pausar Anúncio (Despublicar)
                 </button>
               ) : (
                 <button
@@ -1362,7 +1362,7 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
                     <Globe className="w-6 h-6" />
                   )}
                   <span>
-                    {isPending ? 'Publicando...' : publishReady ? 'PUBLICAR MEU ANÃšNCIO AGORA' : 'Complete os campos para publicar'}
+                    {isPending ? 'Publicando...' : publishReady ? 'PUBLICAR MEU ANÚNCIO AGORA' : 'Complete os campos para publicar'}
                   </span>
                 </button>
               )}
