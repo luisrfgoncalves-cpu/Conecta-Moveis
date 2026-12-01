@@ -75,8 +75,19 @@ export async function signUp(formData: unknown): Promise<ActionResult> {
   });
 
   if (error) {
+    console.error('[signUp] Supabase error:', error.status, error.message);
+    const msg = error.message.toLowerCase();
+    if (msg.includes('rate limit') || error.status === 429) {
+      return { error: 'Limite de envios de e-mail atingido. Aguarde alguns minutos e tente novamente.' };
+    }
+    if (msg.includes('database error')) {
+      return { error: `Erro interno ao salvar perfil (${error.message}).` };
+    }
+    if (msg.includes('password')) {
+      return { error: `Senha inválida: ${error.message}` };
+    }
     // Mensagem genérica — não revelar se e-mail já existe
-    return { error: 'Não foi possível criar a conta. Verifique os dados e tente novamente.' };
+    return { error: `Não foi possível criar a conta. (${error.message})` };
   }
 
   const destination = userType === 'profissional' ? '/painel/perfil' : '/encontrar-profissionais';
