@@ -205,53 +205,48 @@ export function VirtualAssistant() {
         </div>
       )}
 
-      {/* CARD FLUTUANTE COMPACTO: Robozinho em cima e "Assistente" + minimizar embaixo */}
+      {/* CARD FLUTUANTE COMPACTO: Card laranja centralizado, minimizar discreto no topo esquerdo, robô sem fundo e "Assistente" embaixo */}
       {!isOpen && !isMinimized && (
         <div className="fixed bottom-20 lg:bottom-6 right-3 sm:right-6 z-40 transition-all duration-300">
-          <div className="flex flex-col items-center bg-[#101622]/95 backdrop-blur-xl p-2 rounded-2xl border border-amber-500/40 shadow-[0_12px_36px_rgba(0,0,0,0.75)]">
-            {/* Imagem do Robozinho 3D */}
+          <div className="relative flex flex-col items-center justify-center bg-gradient-to-br from-amber-500 via-orange-500 to-orange-600 px-4 pt-3 pb-2.5 rounded-2xl border border-amber-300/40 shadow-[0_12px_32px_rgba(249,115,22,0.35)] min-w-[104px] sm:min-w-[116px]">
+            {/* Ícone de minimizar discreto no canto superior esquerdo */}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsMinimized(true);
+              }}
+              title="Minimizar Assistente"
+              className="absolute top-1.5 left-1.5 w-5 h-5 rounded-md bg-black/15 hover:bg-black/30 text-white/75 hover:text-white flex items-center justify-center transition"
+              aria-label="Minimizar Assistente"
+            >
+              <Minus className="w-3 h-3" />
+            </button>
+
+            {/* Indicador online no canto superior direito */}
+            <span className="absolute top-2 right-2 w-2.5 h-2.5 bg-emerald-400 rounded-full border border-white/80 animate-ping opacity-75" />
+            <span className="absolute top-2 right-2 w-2.5 h-2.5 bg-emerald-400 rounded-full border border-white/80" />
+
+            {/* Botão principal: Robozinho sem fundo + texto "Assistente" abaixo */}
             <button
               type="button"
               onClick={() => setIsOpen(true)}
               title="Abrir Assistente da Vitrine"
-              className="relative group focus:outline-none mb-2"
+              className="group flex flex-col items-center focus:outline-none mt-1"
             >
-              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden bg-[#182030] border border-white/10 shadow-inner">
+              <div className="w-16 h-16 sm:w-[72px] sm:h-[72px] flex items-center justify-center">
                 <Image
-                  src="/images/assistant-bot.jpg"
+                  src="/images/assistant-bot.png"
                   alt="Robozinho Assistente 3D"
-                  width={64}
-                  height={64}
-                  className="w-full h-full object-cover animate-float-bot group-hover:scale-105 transition-transform"
+                  width={72}
+                  height={72}
+                  className="w-full h-full object-contain animate-float-bot drop-shadow-[0_8px_12px_rgba(0,0,0,0.35)] group-hover:scale-105 transition-transform"
                 />
               </div>
-              <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-emerald-400 rounded-full border-2 border-[#101622] animate-ping opacity-75" />
-              <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-emerald-400 rounded-full border-2 border-[#101622]" />
-            </button>
-
-            {/* Barra inferior integrada: "Assistente" + ícone de minimizar ao lado */}
-            <div className="flex items-center gap-1.5 bg-gradient-to-r from-amber-500 to-orange-600 pl-3 pr-1.5 py-1.5 rounded-xl shadow-md text-white w-full justify-between">
-              <button
-                type="button"
-                onClick={() => setIsOpen(true)}
-                className="text-xs sm:text-sm font-black tracking-wide text-white hover:brightness-110 leading-none"
-              >
+              <span className="mt-1 text-xs sm:text-sm font-black tracking-wide text-white drop-shadow-sm leading-none">
                 Assistente
-              </button>
-
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setIsMinimized(true);
-                }}
-                title="Minimizar Assistente"
-                className="w-5 h-5 rounded-lg bg-black/25 hover:bg-black/40 text-amber-100 flex items-center justify-center transition shrink-0"
-                aria-label="Minimizar Assistente"
-              >
-                <Minus className="w-3 h-3" />
-              </button>
-            </div>
+              </span>
+            </button>
           </div>
         </div>
       )}
@@ -263,13 +258,13 @@ export function VirtualAssistant() {
           {/* Barra Superior Limpa e Organizada */}
           <div className="px-5 py-3.5 bg-[#111724] border-b border-white/10 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-3">
-              <div className="relative w-10 h-10 rounded-2xl overflow-hidden bg-black/40 border border-amber-400/40 shadow-md shrink-0">
+              <div className="relative w-10 h-10 rounded-2xl overflow-hidden bg-gradient-to-br from-amber-500/20 to-orange-600/20 border border-amber-400/40 shadow-md shrink-0 flex items-center justify-center p-0.5">
                 <Image
-                  src="/images/assistant-bot.jpg"
+                  src="/images/assistant-bot.png"
                   alt="Assistente 3D"
                   width={40}
                   height={40}
-                  className="w-full h-full object-cover animate-float-bot"
+                  className="w-full h-full object-contain animate-float-bot"
                 />
               </div>
               <div>
