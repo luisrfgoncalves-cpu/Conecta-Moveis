@@ -67,26 +67,38 @@ interface Props {
 // Cidades populares do polo de Jundiaí para seleção em 1 clique
 const QUICK_CITIES = [
   'Jundiaí',
-  'Várzea Paulista',
-  'Campo Limpo Paulista',
-  'Itupeva',
-  'Louveira',
-  'Vinhedo',
-  'Valinhos',
-  'Cabreúva',
-];
+const REGION_CITIES_NEIGHBORHOODS: Record<string, string[]> = {
+  'Jundiaí': ['Toda a cidade', 'Centro', 'Vila Arens', 'Eloy Chaves', 'Retiro', 'Ponte São João', 'Medeiros', 'Anhangabaú', 'Vila Hortolândia', 'Vila Rami', 'Jardim Samambaia', 'Malota', 'Caxambu', 'Agapeama', 'Engordadouro', 'Fazenda Grande'],
+  'Várzea Paulista': ['Toda a cidade', 'Centro', 'Jardim Paulista', 'Jardim Promeca', 'Vila Marajó', 'Jardim América', 'Jardim Buriti', 'Cidade Nova II'],
+  'Campo Limpo Paulista': ['Toda a cidade', 'Centro', 'Botujuru', 'Jardim América', 'Vila Cardoso', 'São José', 'Jardim Marsola'],
+  'Itupeva': ['Toda a cidade', 'Centro', 'Jardim Alegria', 'Parque das Laranjeiras', 'Monte Serrat', 'Cafezal', 'Chácaras'],
+  'Louveira': ['Toda a cidade', 'Centro', 'Santo Antônio', 'Jardim Esmeralda', 'Burck', 'Monterrey'],
+  'Vinhedo': ['Toda a cidade', 'Centro', 'Capela', 'Nova Vinhedo', 'Aquário', 'Marambaia', 'São Matheus'],
+  'Valinhos': ['Toda a cidade', 'Centro', 'Vila Santana', 'Jardim Paraíso', 'Parque Portugal', 'Country Club'],
+  'Cabreúva': ['Toda a cidade', 'Centro', 'Jacaré', 'Pinhal', 'Bonfim', 'Vilarejo'],
+  'Itatiba': ['Toda a cidade', 'Centro', 'Jardim de Lucca', 'Vila Cassaro', 'San Francisco', 'Parque da Colina'],
+  'Jarinu': ['Toda a cidade', 'Centro', 'Maracanã', 'Campo Largo', 'Primavera'],
+  'Cajamar': ['Toda a cidade', 'Centro', 'Jordanésia', 'Polvilho'],
+};
 
-// Bairros populares para seleção rápida
-const QUICK_NEIGHBORHOODS = [
-  'Centro',
-  'Vila Arens',
-  'Eloy Chaves',
-  'Retiro',
-  'Ponte São João',
-  'Medeiros',
-  'Anhangabaú',
-  'Toda a cidade',
-  'Cidades vizinhas',
+const REGION_CITY_LIST = Object.keys(REGION_CITIES_NEIGHBORHOODS);
+
+// Subnichos e especialidades detalhadas do setor moveleiro
+const EXTRA_SUBNICHES = [
+  'Montagem de Móveis Novos',
+  'Desmontagem e Remontagem (Mudança)',
+  'Reparos e Consertos de Móveis',
+  'Troca de Dobradiças e Corrediças',
+  'Regulagem de Portas e Gavetas',
+  'Instalação de Fita e Perfil de LED',
+  'Instalação de Painel de TV e Suportes',
+  'Cozinhas Planejadas e Moduladas',
+  'Guarda-Roupas e Closets',
+  'Móveis Corporativos / Escritório',
+  'Móveis Sob Medida em MDF',
+  'Restauração e Reforma de Móveis',
+  'Cortes, Ajustes e Recortes para Cooktop/Pia',
+  'Instalação de Puxadores e Fechaduras',
 ];
 
 // Modelos prontos de apresentação para ajudar o profissional
@@ -129,6 +141,23 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
   const [selectedSpecialties, setSelectedSpecialties] = useState<string[]>(
     initialProfile?.profile_specialties?.map((s) => s.specialty_id) ?? []
   );
+  const [selectedSubniches, setSelectedSubniches] = useState<string[]>([]);
+  const [customSubnicheInput, setCustomSubnicheInput] = useState<string>('');
+
+  const toggleSubniche = (item: string) => {
+    setSelectedSubniches((prev) =>
+      prev.includes(item) ? prev.filter((x) => x !== item) : [...prev, item]
+    );
+  };
+
+  const addCustomSubniche = () => {
+    const val = customSubnicheInput.trim();
+    if (!val) return;
+    if (!selectedSubniches.includes(val)) {
+      setSelectedSubniches((prev) => [...prev, val]);
+    }
+    setCustomSubnicheInput('');
+  };
   const [whatsapp, setWhatsapp] = useState<string>(initialProfile?.whatsapp ?? '');
   const isWhatsappPublic = true;
   const [phone, setPhone] = useState<string>(initialProfile?.phone ?? '');
@@ -723,6 +752,71 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
             })}
           </div>
 
+          {/* Especialidades e Subnichos Detalhados + Campo Livre */}
+          <div className="space-y-3 pt-4 border-t border-white/10">
+            <div>
+              <h3 className="text-lg font-black text-white">
+                Especialidades e Subnichos (Opcional)
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-400">
+                Marque os serviços específicos que você realiza (reparos, dobradiças, LED, etc.) ou adicione os seus abaixo:
+              </p>
+            </div>
+
+            <div className="max-h-44 overflow-y-auto pr-1 grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {EXTRA_SUBNICHES.map((sub) => {
+                const active = selectedSubniches.includes(sub);
+                return (
+                  <button
+                    key={sub}
+                    type="button"
+                    onClick={() => toggleSubniche(sub)}
+                    className={`px-3.5 py-2.5 rounded-xl text-left text-xs sm:text-sm font-bold transition flex items-center gap-2 border ${
+                      active
+                        ? 'bg-amber-500/20 border-amber-500 text-amber-200'
+                        : 'bg-white/[0.03] border-white/10 text-slate-300 hover:bg-white/[0.07]'
+                    }`}
+                  >
+                    <span className={`w-4 h-4 rounded flex items-center justify-center text-[10px] shrink-0 ${active ? 'bg-amber-500 text-black font-black' : 'bg-white/10 text-transparent'}`}>
+                      ✓
+                    </span>
+                    <span className="truncate">{sub}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Adicionar especialidade personalizada */}
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={customSubnicheInput}
+                onChange={(e) => setCustomSubnicheInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    addCustomSubniche();
+                  }
+                }}
+                placeholder="Outro serviço? Ex: Troca de pistão a gás, fita LED..."
+                className="flex-1 bg-black/40 border border-white/20 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-400"
+              />
+              <button
+                type="button"
+                onClick={addCustomSubniche}
+                className="px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 text-xs sm:text-sm font-black transition shrink-0"
+              >
+                + Adicionar
+              </button>
+            </div>
+
+            {selectedSubniches.length > 0 && (
+              <p className="text-xs text-emerald-400 font-semibold">
+                ✓ {selectedSubniches.length} subnicho(s) selecionado(s): {selectedSubniches.join(', ')}
+              </p>
+            )}
+          </div>
+
           <div className="flex items-center justify-between pt-6 border-t border-white/10">
             <p className="text-sm font-semibold text-slate-400">
               {selectedSpecialties.length > 0 ? (
@@ -877,6 +971,71 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
             />
           </div>
 
+          {/* Especialidades e Subnichos Detalhados + Campo Livre */}
+          <div className="space-y-3 pt-4 border-t border-white/10">
+            <div>
+              <h3 className="text-lg font-black text-white">
+                Especialidades e Subnichos (Opcional)
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-400">
+                Marque os serviços específicos que você realiza (reparos, dobradiças, LED, etc.) ou adicione os seus abaixo:
+              </p>
+            </div>
+
+            <div className="max-h-44 overflow-y-auto pr-1 grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {EXTRA_SUBNICHES.map((sub) => {
+                const active = selectedSubniches.includes(sub);
+                return (
+                  <button
+                    key={sub}
+                    type="button"
+                    onClick={() => toggleSubniche(sub)}
+                    className={`px-3.5 py-2.5 rounded-xl text-left text-xs sm:text-sm font-bold transition flex items-center gap-2 border ${
+                      active
+                        ? 'bg-amber-500/20 border-amber-500 text-amber-200'
+                        : 'bg-white/[0.03] border-white/10 text-slate-300 hover:bg-white/[0.07]'
+                    }`}
+                  >
+                    <span className={`w-4 h-4 rounded flex items-center justify-center text-[10px] shrink-0 ${active ? 'bg-amber-500 text-black font-black' : 'bg-white/10 text-transparent'}`}>
+                      ✓
+                    </span>
+                    <span className="truncate">{sub}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Adicionar especialidade personalizada */}
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={customSubnicheInput}
+                onChange={(e) => setCustomSubnicheInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    addCustomSubniche();
+                  }
+                }}
+                placeholder="Outro serviço? Ex: Troca de pistão a gás, fita LED..."
+                className="flex-1 bg-black/40 border border-white/20 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-400"
+              />
+              <button
+                type="button"
+                onClick={addCustomSubniche}
+                className="px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 text-xs sm:text-sm font-black transition shrink-0"
+              >
+                + Adicionar
+              </button>
+            </div>
+
+            {selectedSubniches.length > 0 && (
+              <p className="text-xs text-emerald-400 font-semibold">
+                ✓ {selectedSubniches.length} subnicho(s) selecionado(s): {selectedSubniches.join(', ')}
+              </p>
+            )}
+          </div>
+
           <div className="flex items-center justify-between pt-6 border-t border-white/10">
             <button
               type="button"
@@ -919,40 +1078,39 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
             </p>
           </div>
 
-          {/* Seleção Rápida de Cidades do Polo */}
+          {/* Seleção de Cidade Base: Lista rolável da região de Jundiaí + digitação livre */}
           <div className="space-y-3">
-            <label className="block text-base sm:text-lg font-black text-white">
-              Sua Cidade Base (Toque para escolher rápido):
-            </label>
-            <div className="flex flex-wrap gap-2.5">
-              {QUICK_CITIES.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => setCity(c)}
-                  className={`px-4 py-2.5 rounded-2xl text-sm font-bold transition min-h-[44px] ${
-                    city.toLowerCase() === c.toLowerCase()
-                      ? 'bg-amber-500 text-black shadow-md'
-                      : 'bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10'
-                  }`}
-                >
-                  {city.toLowerCase() === c.toLowerCase() ? '✓ ' : ''}
-                  {c}
-                </button>
-              ))}
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="sm:col-span-2 space-y-2">
-                <label htmlFor="city" className="block text-sm font-bold text-slate-300">
-                  Nome da Cidade:
+                <label htmlFor="city-select" className="block text-sm font-bold text-slate-300">
+                  Cidade Base (Região de Jundiaí):
                 </label>
+                <select
+                  id="city-select"
+                  value={REGION_CITY_LIST.includes(city) ? city : '__other__'}
+                  onChange={(e) => {
+                    if (e.target.value !== '__other__') {
+                      setCity(e.target.value);
+                    }
+                  }}
+                  className="w-full bg-black/60 border-2 border-white/20 rounded-2xl px-4 py-3.5 text-white text-base min-h-[50px]"
+                >
+                  {REGION_CITY_LIST.map((c) => (
+                    <option key={c} value={c} className="bg-[#0b0f19] text-white">
+                      {c}
+                    </option>
+                  ))}
+                  <option value="__other__" className="bg-[#0b0f19] text-amber-300">
+                    Outra cidade (digitar abaixo)...
+                  </option>
+                </select>
                 <input
                   id="city"
                   type="text"
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
-                  className="w-full bg-black/40 border-2 border-white/20 rounded-2xl px-5 py-3.5 text-white text-base min-h-[50px]"
+                  placeholder="Ou digite o nome da sua cidade..."
+                  className="w-full bg-black/40 border border-white/15 rounded-xl px-4 py-2.5 text-white text-sm"
                 />
               </div>
               <div className="space-y-2">
@@ -971,26 +1129,30 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
             </div>
           </div>
 
-          {/* Bairros e Regiões Atendidas */}
+          {/* Bairros e Regiões Atendidas: Lista rolável da cidade + digitação livre */}
           <div className="space-y-3">
             <label htmlFor="neighborhoods" className="block text-base sm:text-lg font-black text-white">
               Bairros e Cidades Vizinhas que você atende:
             </label>
-            <p className="text-xs text-slate-400">
-              Toque nos botões para adicionar rapidamente:
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {QUICK_NEIGHBORHOODS.map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  onClick={() => addQuickNeighborhood(n)}
-                  className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-amber-500/20 text-slate-300 hover:text-amber-300 border border-white/10 text-xs font-bold transition"
-                >
-                  + {n}
-                </button>
+            <select
+              aria-label="Selecionar bairro ou região"
+              value=""
+              onChange={(e) => {
+                if (e.target.value) {
+                  addQuickNeighborhood(e.target.value);
+                }
+              }}
+              className="w-full bg-black/60 border-2 border-white/20 rounded-2xl px-4 py-3 text-slate-200 text-sm min-h-[48px]"
+            >
+              <option value="" className="bg-[#0b0f19] text-slate-400">
+                + Rolar e escolher bairro de {city || 'sua cidade'} (ou digite abaixo)...
+              </option>
+              {(REGION_CITIES_NEIGHBORHOODS[city] ?? ['Toda a cidade', 'Centro', 'Cidades vizinhas']).map((n) => (
+                <option key={n} value={n} className="bg-[#0b0f19] text-white">
+                  {n}
+                </option>
               ))}
-            </div>
+            </select>
 
             <input
               id="neighborhoods"
@@ -1000,6 +1162,71 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
               placeholder="Ex: Centro, Vila Arens, Eloy Chaves, Retiro, Itupeva..."
               className="w-full bg-black/40 border-2 border-white/20 rounded-2xl px-5 py-4 text-white text-base placeholder-slate-400 min-h-[52px]"
             />
+          </div>
+
+          {/* Especialidades e Subnichos Detalhados + Campo Livre */}
+          <div className="space-y-3 pt-4 border-t border-white/10">
+            <div>
+              <h3 className="text-lg font-black text-white">
+                Especialidades e Subnichos (Opcional)
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-400">
+                Marque os serviços específicos que você realiza (reparos, dobradiças, LED, etc.) ou adicione os seus abaixo:
+              </p>
+            </div>
+
+            <div className="max-h-44 overflow-y-auto pr-1 grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {EXTRA_SUBNICHES.map((sub) => {
+                const active = selectedSubniches.includes(sub);
+                return (
+                  <button
+                    key={sub}
+                    type="button"
+                    onClick={() => toggleSubniche(sub)}
+                    className={`px-3.5 py-2.5 rounded-xl text-left text-xs sm:text-sm font-bold transition flex items-center gap-2 border ${
+                      active
+                        ? 'bg-amber-500/20 border-amber-500 text-amber-200'
+                        : 'bg-white/[0.03] border-white/10 text-slate-300 hover:bg-white/[0.07]'
+                    }`}
+                  >
+                    <span className={`w-4 h-4 rounded flex items-center justify-center text-[10px] shrink-0 ${active ? 'bg-amber-500 text-black font-black' : 'bg-white/10 text-transparent'}`}>
+                      ✓
+                    </span>
+                    <span className="truncate">{sub}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Adicionar especialidade personalizada */}
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={customSubnicheInput}
+                onChange={(e) => setCustomSubnicheInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    addCustomSubniche();
+                  }
+                }}
+                placeholder="Outro serviço? Ex: Troca de pistão a gás, fita LED..."
+                className="flex-1 bg-black/40 border border-white/20 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-400"
+              />
+              <button
+                type="button"
+                onClick={addCustomSubniche}
+                className="px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 text-xs sm:text-sm font-black transition shrink-0"
+              >
+                + Adicionar
+              </button>
+            </div>
+
+            {selectedSubniches.length > 0 && (
+              <p className="text-xs text-emerald-400 font-semibold">
+                ✓ {selectedSubniches.length} subnicho(s) selecionado(s): {selectedSubniches.join(', ')}
+              </p>
+            )}
           </div>
 
           <div className="flex items-center justify-between pt-6 border-t border-white/10">
@@ -1069,6 +1296,71 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
                 <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-400" />
                 <span>Número válido! Os clientes serão direcionados para: +55 {whatsapp}</span>
               </div>
+            )}
+          </div>
+
+          {/* Especialidades e Subnichos Detalhados + Campo Livre */}
+          <div className="space-y-3 pt-4 border-t border-white/10">
+            <div>
+              <h3 className="text-lg font-black text-white">
+                Especialidades e Subnichos (Opcional)
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-400">
+                Marque os serviços específicos que você realiza (reparos, dobradiças, LED, etc.) ou adicione os seus abaixo:
+              </p>
+            </div>
+
+            <div className="max-h-44 overflow-y-auto pr-1 grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {EXTRA_SUBNICHES.map((sub) => {
+                const active = selectedSubniches.includes(sub);
+                return (
+                  <button
+                    key={sub}
+                    type="button"
+                    onClick={() => toggleSubniche(sub)}
+                    className={`px-3.5 py-2.5 rounded-xl text-left text-xs sm:text-sm font-bold transition flex items-center gap-2 border ${
+                      active
+                        ? 'bg-amber-500/20 border-amber-500 text-amber-200'
+                        : 'bg-white/[0.03] border-white/10 text-slate-300 hover:bg-white/[0.07]'
+                    }`}
+                  >
+                    <span className={`w-4 h-4 rounded flex items-center justify-center text-[10px] shrink-0 ${active ? 'bg-amber-500 text-black font-black' : 'bg-white/10 text-transparent'}`}>
+                      ✓
+                    </span>
+                    <span className="truncate">{sub}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Adicionar especialidade personalizada */}
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={customSubnicheInput}
+                onChange={(e) => setCustomSubnicheInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    addCustomSubniche();
+                  }
+                }}
+                placeholder="Outro serviço? Ex: Troca de pistão a gás, fita LED..."
+                className="flex-1 bg-black/40 border border-white/20 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-400"
+              />
+              <button
+                type="button"
+                onClick={addCustomSubniche}
+                className="px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 text-xs sm:text-sm font-black transition shrink-0"
+              >
+                + Adicionar
+              </button>
+            </div>
+
+            {selectedSubniches.length > 0 && (
+              <p className="text-xs text-emerald-400 font-semibold">
+                ✓ {selectedSubniches.length} subnicho(s) selecionado(s): {selectedSubniches.join(', ')}
+              </p>
             )}
           </div>
 
