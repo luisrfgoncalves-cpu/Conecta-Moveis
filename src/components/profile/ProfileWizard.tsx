@@ -444,7 +444,10 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
         setIsPublished(targetState);
         if (targetState) {
           setIsEditMode(false);
-          setServerSuccess('🎉 Parabéns! Seu perfil foi publicado e já está visível para os clientes de toda a região!');
+          setServerSuccess('🎉 Perfil salvo e publicado com sucesso! Redirecionando para o seu painel...');
+          setTimeout(() => {
+            router.push('/painel');
+          }, 1500);
         } else {
           setServerSuccess('Perfil pausado como rascunho. Ele não está mais visível no catálogo.');
         }

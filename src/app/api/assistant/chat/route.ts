@@ -1,4 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { createClient } from '@/lib/supabase/server';
+
+const ADMIN_EMAILS = new Set([
+  'luis.rf.goncalves@gmail.com',
+  'luis.rf.gonaclves@gmail.com',
+]);
 
 const SYSTEM_INSTRUCTION = `Você é o "Assistente" da plataforma Vitrine Moveleira (polo de Jundiaí e região / SP).
 
@@ -45,11 +51,32 @@ export async function POST(req: NextRequest) {
 
     const apiKey = process.env.GEMINI_API_KEY;
 
-    // Checagem rápida de mensagens ultracurtas (economiza 100% de cota da API quando é apenas saudação simples)
+    // Verificar se o usuário logado é o Dono/Administrador (Luis Ricardo)
+    let isAdmin = false;
+    let adminDiagnostics = '';
+    try {
+      const supabase = await createClient();
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user?.email && ADMIN_EMAILS.has(user.email.toLowerCase())) {
+        isAdmin = true;
+        const { count: totalProfiles } = await supabase
+          .from('profiles')
+          .select('*', { count: 'exact', head: true });
+        const { count: publishedProfiles } = await supabase
+          .from('profiles')
+          .select('*', { count: 'exact', head: true })
+          .eq('is_published', true);
+        adminDiagnostics = `\n\nDIAGNÓSTICO ATUAL DO APP (TEMPO REAL):\n- Usuário autenticado: ${user.email} (Dono e Administrador)\n- Total de perfis cadastrados: ${totalProfiles ?? 'N/A'}\n- Perfis publicados na vitrine: ${publishedProfiles ?? 'N/A'}\n- Ambiente: ${process.env.NODE_ENV}`;
+      }
+    } catch {
+      // Segue como usuário padrão se falhar a leitura de sessão
+    }
+
+    // Checagem rápida de mensagens ultracurtas apenas para usuários comuns (economiza cota)
     const lastUserMessage = messages[messages.length - 1]?.content?.toLowerCase().trim() || '';
     const cleanWord = lastUserMessage.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
 
-    if (QUICK_LOCAL_REPLIES[cleanWord]) {
+    if (!isAdmin && QUICK_LOCAL_REPLIES[cleanWord]) {
       return NextResponse.json({ reply: QUICK_LOCAL_REPLIES[cleanWord] });
     }
 
@@ -81,15 +108,20 @@ export async function POST(req: NextRequest) {
       try {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
 
+        const adminSystemInstruction = `Você está conversando com **Luis Ricardo** (luis.rf.goncalves@gmail.com), o Dono e Administrador da plataforma Vitrine Moveleira.
+DIRETRIZES PARA O ADMINISTRADOR:
+1. Trate-o como dono/administrador do app. Com ele você pode conversar livremente sobre qualquer assunto que ele perguntar (estratégia, código, fluxo, testes, negócios, diagnósticos).
+2. Use os dados de diagnóstico em tempo real abaixo para responder sobre o estado atual do app, ajudar a testar fluxos e orientar ações dentro da plataforma.${adminDiagnostics}`;
+
         const payload = {
           system_instruction: {
-            parts: [{ text: SYSTEM_INSTRUCTION }],
+            parts: [{ text: isAdmin ? adminSystemInstruction : SYSTEM_INSTRUCTION }],
           },
           contents: geminiContents,
           generationConfig: {
-            temperature: 0.5,
+            temperature: isAdmin ? 0.7 : 0.5,
             topP: 0.9,
-            maxOutputTokens: 350, // Ultra enxuto e econômico
+            maxOutputTokens: isAdmin ? 800 : 350,
           },
         };
 
