@@ -446,7 +446,7 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
           setIsEditMode(false);
           setServerSuccess('🎉 Perfil salvo e publicado com sucesso! Redirecionando para o seu painel...');
           setTimeout(() => {
-            router.push('/painel');
+            window.location.href = '/painel';
           }, 1500);
         } else {
           setServerSuccess('Perfil pausado como rascunho. Ele não está mais visível no catálogo.');
@@ -1165,7 +1165,7 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
             <button
               type="button"
               onClick={() => {
-                setServerError(null);
+                setServerError('');
                 if (!city || !state || state.trim().length !== 2) {
                   setServerError('Informe sua cidade base e o estado (UF) com 2 letras.');
                   return;
@@ -1245,7 +1245,7 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
             <button
               type="button"
               onClick={() => {
-                setServerError(null);
+                setServerError('');
                 const whatsErr = validateWhatsappNumber(whatsapp);
                 if (whatsErr) {
                   setServerError(whatsErr);
