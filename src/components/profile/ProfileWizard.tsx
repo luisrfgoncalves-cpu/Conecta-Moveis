@@ -1162,6 +1162,16 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
             <button
               type="button"
               onClick={() => {
+                setServerError(null);
+                if (!city || !state || state.trim().length !== 2) {
+                  setServerError('Informe sua cidade base e o estado (UF) com 2 letras.');
+                  return;
+                }
+                const cityErr = validateCityNeighborhoods(city, neighborhoodsInput);
+                if (cityErr) {
+                  setServerError(cityErr);
+                  return;
+                }
                 startTransition(async () => {
                   await doSave();
                   setCurrentStep(4);
@@ -1232,6 +1242,12 @@ export function ProfileWizard({ initialProfile, userEmail, isEmailConfirmed }: P
             <button
               type="button"
               onClick={() => {
+                setServerError(null);
+                const whatsErr = validateWhatsappNumber(whatsapp);
+                if (whatsErr) {
+                  setServerError(whatsErr);
+                  return;
+                }
                 startTransition(async () => {
                   await doSave();
                   setCurrentStep(5);
